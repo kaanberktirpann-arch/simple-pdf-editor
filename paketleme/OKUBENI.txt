@@ -1,0 +1,103 @@
+﻿PDF DÜZENLEYİCİ  v4.0
+=====================
+Geliştiren: Kaan Tırpan
+
+PDF'te yazı değiştirme, yazı ekleme, kaşe-imza basma ve sayfa işleri
+(birleştirme, ayırma, silme, döndürme, sıralama).
+
+Bilgisayarına Python veya başka bir şey kurman GEREKMEZ.
+
+
+▶ KURULUM (bir kez)
+-------------------
+  0) Zip dosyası olarak aldıysan önce: sağ tık > "Tümünü ayıkla".
+     (Zip'in içinden çift tıklarsan kurulum çalışmaz.)
+  1) "Kur.bat" dosyasına çift tıkla.
+  2) Siyah bir pencere açılır, "KURULUM TAMAM" yazınca bir tuşa bas.
+  3) Masaüstünde "PDF Düzenleyici" simgesi çıkar.
+
+  Windows "Bilgisayarınız korundu" derse: "Ek bilgi" > "Yine de çalıştır".
+  Yönetici (admin) şifresi gerekmez.
+
+
+▶ KULLANIM
+----------
+  - "PDF Düzenleyici" simgesine çift tıkla, PDF'i açılan pencereye sürükle, ya da
+  - PDF'i masaüstündeki "PDF Düzenleyici" simgesinin ÜSTÜNE sürükle-bırak, ya da
+  - PDF'e sağ tık > Gönder > PDF Düzenleyici
+    (Windows 11'de önce "Daha fazla seçenek göster")
+
+  Üstteki araçlar:
+    ✎ Yazıyı Değiştir : yazıya tıkla, yenisini yaz. Yazıyı tutup sürüklersen
+                        başka yere taşınır. Taranmış PDF'te boş bir yerden
+                        başlayıp kutu çiz.
+    T Yazı Ekle       : sayfada bir yere tıkla, yazını yaz.
+    ◉ Kaşe / İmza     : kaşe/imza resmini (PNG/JPG) bir kez seç, sonra sayfaya
+                        tıkla ya da kutu çiz.
+    ⌫ Alanı Sil       : silinecek yerin çevresine kutu çiz ya da yazıya tıkla;
+                        orası kâğıdın rengiyle kapatılır.
+    ✏ Kalem / 🖍 Fosforlu : fareyle çiz / yazının üstünden geçip işaretle.
+    🧽 Silgi           : kalem çizgisine ya da şekle tıkla, tamamı silinir.
+    🧰 Özel Araçlar ▾  : ✥ Taşı (PDF'teki bir yazıyı ya da logo/imza resmini tutup
+                        sürükle); ✔ Tik, ✘ Çarpı, 📅 Tarih; ▭ Dikdörtgen,
+                        ◯ Daire, ➜ Ok; 🖼 Resim olarak kaydet (JPG).
+    🔍 Ara (Ctrl+F)    : yazı arar, bulunanları listeler; istersen değiştirir.
+    PDF Ekle          : başka PDF'leri sona ekler (birleştirme). JPG/PNG resim
+                        seçersen ya da sürüklersen yeni sayfa olarak eklenir.
+    🖨 Yazdır (Ctrl+P) : yazıcı seçip bas.
+  "PDF Aç" yanındaki ▾ : son açılan 8 dosya.
+  Taranmış sayfalarda da arama yapılır (ilk arama sayfa başına ~1 sn sürer).
+  Özel Araçlar ▾ içinde: 📝 Formu doldur (formlu PDF'ler), 🔢 Sayfa numarası ekle.
+  Şifreli PDF'te şifre sorulur.
+  Pencere daralınca düğmelerde sadece simge kalır; üstüne gelince adı çıkar.
+  Yakınlaştırma (−, +, Sığdır) pencerenin sağ altındadır.
+  Soldaki sayfa listesi: döndür, yukarı/aşağı, sil, ayır (Ctrl/Shift ile çoklu seçim).
+  Sayfaya sağ tık: boş sayfa ekle, resim (JPG) olarak kaydet.
+  PDF'in içinde sağ tık: 📝 not ekle (sürükleyerek taşınır), ✔ ✘ 📅.
+
+  Eklediğin yazı ve kaşeler kaydedene kadar serbesttir: fareyle tutup taşı,
+  kaşe, yazı, tik, çarpı ve tarihi köşesindeki mavi kareden büyüt/küçült,
+  üstündeki mavi yuvarlaktan (↻) çevir,
+  yazıya çift tıklayıp düzelt, Delete ile sil.
+  Kaşeyi seçince "✂ Kırp" ile kenarlarını kesebilir, "Otomatik kırp" ile
+  etrafındaki boş beyaz kenarları tek tıkla atabilirsin, "Zemini sil" ile
+  beyaz arka planı saydam yapabilirsin.
+
+  ↶ Geri Al (Ctrl+Z) ve ↷ İleri Al (Ctrl+Y) her adımda çalışır.
+
+  "Farklı Kaydet"e basınca kaydedileceği yeri ve adı sen seçersin.
+  ORİJİNAL PDF HİÇBİR ZAMAN DEĞİŞMEZ.
+  JPG istersen kaydetme penceresinde "Kayıt türü"nü "JPG resmi" yap
+  (her sayfa ayrı resim olur).
+
+  Not: Değiştirilen yazının yazı tipi orijinale benzer ama birebir aynı
+  olmayabilir. Resmi belgelerde son hâline bir göz at.
+
+
+GEREKENLER
+----------
+  - Windows 10 veya 11 (Office gerekmez)
+
+  Gizlilik: Program internete hiçbir şey göndermez. Her şey bilgisayarın
+  içinde yapılır.
+
+
+GÜNCELLEME
+----------
+  Yeni sürüm gelince yeni klasördeki "Kur.bat"a çift tıklaman yeterli.
+  Eski sürümün üzerine yazar. Sürüm, pencerenin altında yazar.
+
+
+KALDIRMA
+--------
+  "Kaldır.bat" dosyasına çift tıkla.
+
+
+SORUN OLURSA
+------------
+  Program bir hata verirse nedeni kendi bilgisayarındaki bir kayda yazılır
+  (PDF'in içeriği yazılmaz, hiçbir yere gönderilmez).
+  Kaydı açmak için: pencerenin altındaki "Hata kaydı" yazısına tıkla.
+  Kaydın yeri:  %LOCALAPPDATA%\PDF Duzenleyici\hata.log
+  Bu dosyayı veya ekranın fotoğrafını şuradan bildirin:
+  github.com/kaanberktirpann-arch/simple-pdf-editor/issues

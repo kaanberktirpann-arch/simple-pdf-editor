@@ -1,0 +1,22 @@
+PAYLAŞIM PAKETİ NASIL HAZIRLANIR
+================================
+1) Temiz bir Python sanal ortamı (venv) kur, requirements.txt'yi yükle
+   (proje klasörünün DIŞINDA bir yerde, ör. geçici klasörde):
+     python -m venv venv
+     venv\Scripts\python -m pip install -r requirements.txt
+2) Paketi yap (yol düzeltmek gerekmez, spec proje klasörünü kendisi bulur):
+     venv\Scripts\python -m PyInstaller --noconfirm --distpath <çıkış>\dist ^
+         --workpath <çıkış>\build "<proje>\paketleme\PDFDuzenleyici.spec"
+3) "PDF Düzenleyici vX.Y" klasörü (Paylaşım içinde):
+     Kur.bat, Kaldır.bat, OKUBENI.txt (sürüm numarasını güncelle), DEGISIKLIKLER.md
+     program\  = dist\PDFDuzenleyici içeriği + kur.ps1 + kaldir.ps1
+   kur.ps1, kaldir.ps1 ve OKUBENI.txt UTF-8 BOM'lu kaydedilmeli (Türkçe harfler için);
+   Kur.bat ve Kaldır.bat düz ASCII.
+4) Klasörü zip'le: "PDF Düzenleyici vX.Y.zip". Eski sürüm paketini Paylaşım dışına
+   ya da "Paylaşım\Eski sürümler"e taşı.
+5) Dene: kur.ps1'i -Hedef / -Masaustu / -SendTo ile geçici bir klasöre kur
+   (kendi kısayollarına dokunmadan), exe'yi bir PDF kopyasıyla aç, kaldir.ps1 ile kaldır.
+
+ikon.py: ikon.ico'yu çizen betik.
+Kurulum yeri: %LOCALAPPDATA%\Programs\PDF Duzenleyici (admin gerekmez).
+Paketli programın hata kaydı ve ayarları: %LOCALAPPDATA%\PDF Duzenleyici\

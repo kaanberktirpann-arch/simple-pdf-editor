@@ -1,0 +1,21 @@
+# paylaşım paketleri (büyük; dağıtım elden yapılıyor)
+Paylaşım/
+# eski sürüm yedekleri (geçmişi git zaten tutuyor)
+Eski sürümler/
+# şirket logosu (isteğe bağlı; açık depoya gitmez, program yoksa logosuz açılır)
+logo.png
+logo_2x.png
+# kişisel Türkçe not dosyası (açık depoda yerine README var)
+BENIOKU.txt
+# hata kaydı (bilgisayar/kullanıcı adı, PDF adları içerir)
+hata.log
+# kişisel kısayol, geçici dosyalar
+*.lnk
+__pycache__/
+*.pyc
+*.tmp
+~$*
+# paketleme çıktıları (yanlışlıkla burada yapılırsa)
+build/
+dist/
+venv/
