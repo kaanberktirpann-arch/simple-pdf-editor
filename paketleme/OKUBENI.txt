@@ -1,4 +1,4 @@
-﻿PDF DÜZENLEYİCİ  v4.0
+﻿PDF DÜZENLEYİCİ  v4.1
 =====================
 Geliştiren: Kaan Tırpan
 
@@ -86,11 +86,13 @@ GÜNCELLEME
 ----------
   Yeni sürüm gelince yeni klasördeki "Kur.bat"a çift tıklaman yeterli.
   Eski sürümün üzerine yazar. Sürüm, pencerenin altında yazar.
+  Program açıksa kurulum önce kaydedip kapatmanı ister.
 
 
 KALDIRMA
 --------
-  "Kaldır.bat" dosyasına çift tıkla.
+  "Kaldır.bat" dosyasına çift tıkla. Kayıtlı imzan ve ayarların silinsin mi
+  diye sorar; Enter'a basarsan kalır (yeniden kurunca kaldığı yerden devam eder).
 
 
 SORUN OLURSA

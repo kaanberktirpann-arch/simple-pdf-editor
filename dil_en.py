@@ -302,7 +302,7 @@ EN = {
     '📝  Buraya not ekle…': '📝  Add note here…',
     '{0}  Tik koy': '{0}  Add check mark',
     '{0}  Çarpı koy': '{0}  Add cross',
-    '📅  Tarih yaz ({0:%d.%m.%Y})': '📅  Add date ({0:%d.%m.%Y})',
+    '📅  Tarih yaz ({0})': '📅  Add date ({0})',
     'Taşınamadı': 'Could not move',
     'Not taşınamadı.\n{0}': 'The note could not be moved.\n{0}',
     '✔  Not taşındı. Yanlış olduysa Geri Al (Ctrl+Z).': '✔  Note moved. Use Undo (Ctrl+Z) if this is wrong.',
@@ -355,6 +355,13 @@ EN = {
     "Bu PDF'te seçilebilir yazı yok (taranmış) ve bu bilgisayarda Windows yazı tanıma bulunamadı: arama yapılamaz.":
         'This PDF has no selectable text (scanned) and Windows text recognition was not found on this computer: search is not possible.',
     'Taranmış sayfalardaki yazı tanınıyor: {0} / {1}  (bir kez yapılır)…': 'Recognizing text on scanned pages: {0} / {1}  (done once)…',
+    'Aranıyor…': 'Searching…',
+    # PDF'teki işaretlerin "konu" bilgisi (Acrobat'ın yorumlar listesinde görünür)
+    'Kalem': 'Pen',
+    'Fosforlu kalem': 'Highlighter',
+    'Dikdörtgen': 'Rectangle',
+    'Daire': 'Circle',
+    'Ok': 'Arrow',
     'Taranmış sayfalarda yazı tanınamadı: {0}': 'Text on scanned pages could not be recognized: {0}',
     '  ·  ≈ taranmış sayfada yazı tanımayla bulundu (değiştirilemez)': '  ·  ≈ found by text recognition on a scanned page (cannot be replaced)',
     '{0} / {1} bulundu  ·  sayfa {2}{3}': '{0} / {1} found  ·  page {2}{3}',

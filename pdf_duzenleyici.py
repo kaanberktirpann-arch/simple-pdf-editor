@@ -31,8 +31,8 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.0"
-SURUM_TARIHI = "13.12.2026"
+VERSION = "4.1"
+SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
 
@@ -1032,9 +1032,21 @@ def cizgi_ekle(page, noktalar_gorunen, renk, kalinlik, fosfor=False):
     if fosfor:
         a.set_opacity(FOSFOR_DONUKLUK)
         a.set_blendmode(pymupdf.PDF_BM_Multiply)   # alttaki yazı koyu kalsın
-    a.set_info(title=PROGRAM, subject="Fosforlu kalem" if fosfor else "Kalem")
+    a.set_info(title=_t(PROGRAM), subject=_t("Fosforlu kalem" if fosfor else "Kalem"))
     a.update()
     return a
+
+
+_AYLAR_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def bugun_yazisi(gun=None):
+    """Sayfaya yazılan tarih. Türkçede 17.12.2026; İngilizcede gün/ay karışmasın diye
+    17 Dec 2026 (ay adı Windows'un bölge ayarından bağımsız)."""
+    gun = gun or datetime.date.today()
+    if DIL == "en":
+        return f"{gun.day} {_AYLAR_EN[gun.month - 1]} {gun.year}"
+    return f"{gun:%d.%m.%Y}"
 
 
 def _nokta_dogru_uzakligi(p, a, b):
@@ -1065,7 +1077,7 @@ def sekil_ekle(page, tur, a_gorunen, b_gorunen, renk, kalinlik):
         n = (page.add_rect_annot if tur == "dikdortgen" else page.add_circle_annot)(r)
         n.set_colors(stroke=tuple(renk))
     n.set_border(width=w)
-    n.set_info(title=PROGRAM, subject=SEKILLER[tur])
+    n.set_info(title=_t(PROGRAM), subject=_t(SEKILLER[tur]))
     n.update()
     return n
 
@@ -1139,7 +1151,7 @@ def not_ekle(page, nokta_gorunen, metin):
         kutu = kutu + d * 2
         a.set_rect(kutu)
     a.set_colors(stroke=(1.0, 0.85, 0.2))
-    a.set_info(title=PROGRAM, content=metin)
+    a.set_info(title=_t(PROGRAM), content=metin)
     a.update()
     return a
 
@@ -1354,7 +1366,12 @@ def belgede_ara(doc, aranan, nesneler=(), ocr=None):
     desen = arama_deseni(aranan)
     sonuc = []
     for i, page in enumerate(doc):
-        for b in page.get_text("rawdict", flags=YAZI_BAYRAK)["blocks"]:
+        # hızlı ön eleme (v4.1): düz metinde hiç geçmiyorsa harf harf okumaya gerek yok
+        # (satır içindeki her eşleşme düz metinde de vardır)
+        bloklar = ()
+        if desen.search(page.get_text("text", flags=YAZI_BAYRAK)):
+            bloklar = page.get_text("rawdict", flags=YAZI_BAYRAK)["blocks"]
+        for b in bloklar:
             for satir in b.get("lines", []):
                 harfler = [c for s in satir["spans"] for c in s["chars"]]
                 metin = "".join(c["c"] for c in harfler)
@@ -5115,7 +5132,7 @@ class Uygulama:
         m.add_separator()
         m.add_command(label=_t('{0}  Tik koy').format(TIK), command=lambda: self.isaret_koy(g, TIK))
         m.add_command(label=_t('{0}  Çarpı koy').format(CARPI), command=lambda: self.isaret_koy(g, CARPI))
-        m.add_command(label=_t('📅  Tarih yaz ({0:%d.%m.%Y})').format(datetime.date.today()),
+        m.add_command(label=_t('📅  Tarih yaz ({0})').format(bugun_yazisi()),
                       command=lambda: self.isaret_koy(g, None))
         try:
             m.tk_popup(e.x_root, e.y_root)
@@ -5263,7 +5280,7 @@ class Uygulama:
         renk = tuple(son.get("renk", (0, 0, 0)))
         p = self.doc[self.aktif]
         if isaret is None:
-            metin = f"{datetime.date.today():%d.%m.%Y}"
+            metin = bugun_yazisi()
             font = yazi_tipi_sec("", son.get("kalin", False))
         else:
             metin, font, boyut = isaret, isaret_fontu(), round(boyut * 1.4 * 2) / 2
@@ -5498,8 +5515,19 @@ class Uygulama:
             if ocr is None:
                 return None
             eski_i = b["eski_i"] if b is not None else -1
-            b = self._bulunan = {"anahtar": anahtar,
-                                 "liste": belgede_ara(self.doc, aranan, self.nesneler, ocr),
+            buyuk = len(self.doc) > 30            # uzun belgede bekleme imleci (v4.1)
+            if buyuk:
+                self._ara.yaz(_t("Aranıyor…"))
+                self.root.configure(cursor="watch")
+                self._ara.p.configure(cursor="watch")
+                self._ara.p.update_idletasks()
+            try:
+                liste = belgede_ara(self.doc, aranan, self.nesneler, ocr)
+            finally:
+                if buyuk:
+                    self.root.configure(cursor="")
+                    self._ara.p.configure(cursor="")
+            b = self._bulunan = {"anahtar": anahtar, "liste": liste,
                                  "i": -1, "eski_i": eski_i}
         if not b["liste"]:
             if b["eski_i"] >= 0:

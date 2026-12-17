@@ -2,6 +2,22 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.1 – 17.12.2026
+- Kalem, fosforlu kalem ve şekillerin PDF'e yazılan bilgisi (yazan / konu) artık seçili dilde
+  ("PDF Editor", "Pen", "Highlighter", "Rectangle"…). Önceden her zaman Türkçe yazılıyordu;
+  Acrobat'ın yorumlar listesinde görünür. Yapışkan notların "yazan" bilgisi de aynı.
+- Arama büyük PDF'te hızlandı: aranan yazı düz metinde hiç geçmeyen sayfalar harf harf
+  okunmuyor (400 sayfada ilk arama yaklaşık 10 sn'den 4 sn'ye indi). 30 sayfadan uzun
+  belgede arama sürerken bekleme imleci ve "Aranıyor…" yazısı çıkar.
+- Tarih (📅) İngilizcede gün/ay karışmasın diye "17 Dec 2026" biçiminde yazılır
+  (Türkçede yine 17.12.2026). Ay adı Windows'un bölge ayarından bağımsız.
+- Kurulum (Kur.bat) ve kaldırma (Kaldır.bat):
+  - Program açıksa artık uyarmadan kapatılmıyor: "kaydedip kapatın, sonra Enter" diye sorar;
+    K yazılırsa kaydetmeden kapatır.
+  - Yalnızca kurulu klasördeki programa bakar; başka yerden açılmış kopyalara dokunmaz.
+  - Kaldırırken kayıtlı imza ve ayarlar sorulmadan silinmiyor (Enter = kalsın, E = sil).
+  - Yazılar Windows'un diline göre Türkçe ya da İngilizce.
+- v4.0'ın yedeği "Eski sürümler" klasöründe.
 ## v4.0 – 13.12.2026
 - Açık kaynak hazırlığı (1. kısım):
   - Logo isteğe bağlı: program klasöründe (exe ise exe'nin yanında) logo.png / logo_2x.png

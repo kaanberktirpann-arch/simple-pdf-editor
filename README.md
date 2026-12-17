@@ -151,10 +151,10 @@ kodunun tamamı bu sayfadadır, isteyen inceleyebilir.
 - **Requirements / Gerekenler:** Windows 10 or 11. No Python, Office or administrator password.<br>
   🇹🇷 Windows 10 veya 11. Python, Office ya da yönetici şifresi gerekmez.
 - **Install folder / Kurulum klasörü:** `%LOCALAPPDATA%\Programs\PDF Duzenleyici`
-- **Update / Güncelleme:** Run `Kur.bat` from the new version; it replaces the old one.<br>
-  🇹🇷 Yeni sürümün `Kur.bat` dosyasını çalıştırmanız yeterli; eskisinin üstüne yazar.
-- **Uninstall / Kaldırma:** Double-click `Kaldır.bat` in the folder.<br>
-  🇹🇷 Klasördeki `Kaldır.bat` dosyasına çift tıklayın.
+- **Update / Güncelleme:** Run `Kur.bat` from the new version; it replaces the old one. If the program is open, it asks you to save and close it first.<br>
+  🇹🇷 Yeni sürümün `Kur.bat` dosyasını çalıştırmanız yeterli; eskisinin üstüne yazar. Program açıksa önce kaydedip kapatmanızı ister.
+- **Uninstall / Kaldırma:** Double-click `Kaldır.bat` in the folder. It asks whether to also delete your saved signature and settings.<br>
+  🇹🇷 Klasördeki `Kaldır.bat` dosyasına çift tıklayın. Kayıtlı imza ve ayarların da silinip silinmeyeceğini sorar.
 
 ## Usage / Kullanım
 
@@ -221,8 +221,6 @@ Pencere daralınca düğmelerde yalnızca simge kalır; üstüne gelince adı g�
   başlayıp kutu çizerek o bölgeye yeni yazı yazılır. Taranmış sayfada arama yapılır ama bulunanlar
   değiştirilemez.
 - **Windows only** (Windows 10 / 11). 🇹🇷 **Yalnız Windows'ta** çalışır.
-- The installer window (`Kur.bat`) is in Turkish for now.<br>
-  🇹🇷 Kurulum penceresi (`Kur.bat`) şimdilik Türkçedir.
 
 ## Running from source / Kaynak koddan çalıştırma
 
