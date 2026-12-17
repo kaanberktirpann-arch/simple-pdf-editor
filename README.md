@@ -117,7 +117,10 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
 - **Print** (no Acrobat or other PDF program needed).<br>
   🇹🇷 Yazdırma (bilgisayarda Acrobat gibi bir program olması gerekmez).
 - **Save pages as JPG images.** 🇹🇷 Sayfaları JPG resmi olarak kaydetme.
-- **Open password-protected PDFs.** 🇹🇷 Şifreli PDF'leri açma.
+- **Open password-protected PDFs, and save with a password** (AES-256).<br>
+  🇹🇷 Şifreli PDF'leri açma ve şifreyle kaydetme (AES-256).
+- **Document properties:** see and clear the hidden author, title and program names.<br>
+  🇹🇷 **Belge bilgileri:** gizli yazar, başlık ve program adlarını görme ve temizleme.
 - **Undo / Redo** (Ctrl+Z / Ctrl+Y) for every step. 🇹🇷 Geri al / İleri al her adımda çalışır.
 - **Recent files** (last 8), drag-and-drop to open.<br>
   🇹🇷 Son açılan 8 dosya, sürükle-bırak ile dosya açma.
@@ -184,8 +187,10 @@ Pencere daralınca düğmelerde yalnızca simge kalır; üstüne gelince adı g�
   🇹🇷 **Kaydet**'e basınca her zaman nereye ve hangi adla kaydedileceği sorulur.
 - **The original PDF never changes;** the program does not let you save over it.<br>
   🇹🇷 **Orijinal PDF hiçbir zaman değişmez;** program orijinalin üstüne kaydetmeye izin vermez.
-- **Password-protected PDFs** ask for the password when opened; the saved copy has no password.<br>
-  🇹🇷 **Şifreli PDF** açarken şifre sorulur; kaydedilen kopya şifresiz olur.
+- **Password-protected PDFs** ask for the password when opened; a copy saved with **Save** has
+  no password. For a protected copy use **More Tools → Save with password**.<br>
+  🇹🇷 **Şifreli PDF** açarken şifre sorulur; **Kaydet** ile kaydedilen kopya şifresiz olur.
+  Şifreli kopya için **Özel Araçlar → Şifreyle kaydet**.
 - **Save as JPG:** choose JPG as the file type in the save window; each page becomes an image.<br>
   🇹🇷 **JPG olarak kaydetme:** kaydetme penceresinde "Kayıt türü"nü JPG yapın; her sayfa ayrı resim olur.
 

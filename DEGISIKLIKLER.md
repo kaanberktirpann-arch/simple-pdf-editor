@@ -2,6 +2,12 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.4 – 17.12.2026
+- Yeni: Özel Araçlar → "🔒 Şifreyle kaydet". Şifre iki kez sorulur, sonra kayıt yeri
+  seçilir; PDF AES-256 ile şifrelenir ve şifre yazılmadan açılamaz. Program şifreyi hiçbir
+  yere kaydetmez; açık olan belge şifresiz kalır.
+- Şifreli PDF açılınca çıkan uyarı, şifreli kopya için bu komutu gösteriyor.
+- v4.3'ün yedeği "Eski sürümler" klasöründe.
 ## v4.3 – 17.12.2026
 - Yeni: Özel Araçlar → "ℹ Belge bilgileri (yazar, program…)". PDF'in içinde saklanan,
   sayfada görünmeyen bilgileri gösterir: başlık, yazar, konu, anahtar sözcükler, oluşturan

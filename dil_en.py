@@ -181,8 +181,6 @@ EN = {
     '"{0}" açılamadı.\n{1}': '"{0}" could not be opened.\n{1}',
     "📝  Bu PDF'te doldurulacak form var: kutuya çift tıklayın ya da Özel Araçlar → Formu doldur.":
         '📝  This PDF has a form to fill: double-click a field or use More Tools → Fill form.',
-    '🔒  Şifreli PDF açıldı. Kaydettiğiniz kopya şifresiz olur (orijinal şifreli olarak kalır).':
-        '🔒  Protected PDF opened. The copy you save has no password (the original stays protected).',
     "Sona eklenecek PDF'leri ya da resimleri seçin": 'Choose PDFs or images to add at the end',
     "Sayfa {0}'den sonra eklenecek PDF'leri ya da resimleri seçin": 'Choose PDFs or images to insert after page {0}',
     'Eklenemedi': 'Could not add',
@@ -362,6 +360,21 @@ EN = {
     'Dikdörtgen': 'Rectangle',
     'Daire': 'Circle',
     'Ok': 'Arrow',
+    # Şifreyle kaydet (v4.4)
+    '🔒  Şifreyle kaydet…': '🔒  Save with password…',
+    'Şifreyle Kaydet': 'Save with Password',
+    'Kaydedilen PDF, bu şifre yazılmadan açılamaz.': 'The saved PDF cannot be opened without this password.',
+    'Şifre:': 'Password:',
+    'Şifre (tekrar):': 'Password (again):',
+    'Şifreyi göster': 'Show password',
+    'Şifreyi unutmayın: program şifreyi hiçbir yere kaydetmez, unutulursa PDF açılamaz. Açık olan belge şifresiz kalır.': 'Do not forget the password: the program does not store it anywhere, and a forgotten password means the PDF cannot be opened. The open document stays without a password.',
+    'Devam (yer seç)…': 'Continue (choose where)…',
+    'Şifre': 'Password',
+    'Şifre boş olamaz.': 'The password cannot be empty.',
+    'İki şifre aynı değil. Tekrar yazın.': 'The two passwords do not match. Please type it again.',
+    'şifreli': 'protected',
+    '✔  Şifreli olarak kaydedildi: {0}': '✔  Saved with a password: {0}',
+    '🔒  Şifreli PDF açıldı. Kaydet ile kaydettiğiniz kopya şifresiz olur (orijinal şifreli kalır). Şifreli kopya için: Özel Araçlar → Şifreyle kaydet.': '🔒  Protected PDF opened. A copy saved with Save has no password (the original stays protected). For a protected copy: More Tools → Save with password.',
     # Belge bilgileri (v4.3)
     'ℹ  Belge bilgileri (yazar, program…)…': 'ℹ  Document properties (author, program…)…',
     'Belge Bilgileri': 'Document Properties',

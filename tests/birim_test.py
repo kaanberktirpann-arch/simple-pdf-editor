@@ -122,6 +122,30 @@ ham = open(cikti, "rb").read()
 kontrol("Kaydedilen dosyada yazar adı hiç geçmiyor", b"Ali Veli" not in ham and b"Gizli" not in ham)
 u.geri_al(); u.root.update()
 kontrol("Geri Al bilgileri geri getirdi", dict(P.belge_bilgileri(u.doc)[0]).get("author") == "Ali Veli")
+
+# ---- şifreyle kaydet (v4.4)
+uyarilar = []
+P.messagebox.showwarning = lambda b, m, **k: uyarilar.append(m)
+sp = P.SifrePenceresi(u.root)
+sp._tamam()                                                 # boş
+sp.girisler[0].insert(0, "Gizli-İş 9"); sp.girisler[1].insert(0, "Gizli-İş 8"); sp._tamam()
+kontrol("Şifre penceresi boş ve farklı şifreyi kabul etmedi",
+        len(uyarilar) == 2 and sp.sonuc is None and not sp.girisler[1].get())
+sp.girisler[1].insert(0, "Gizli-İş 9"); sp._tamam()
+kontrol("Şifre penceresi aynı şifreyi aldı", sp.sonuc == "Gizli-İş 9")
+P.SifrePenceresi.bekle = lambda self: (self.w.destroy(), "Gizli-İş 9")[1]
+sifreli = os.path.join(T, "sifreli.pdf")
+u.farkli_kaydet_sor = lambda **k: sifreli
+u.sifreyle_kaydet(); u.root.update()
+s = pymupdf.open(sifreli)
+kontrol("Şifreli dosya şifresiz açılmıyor, yanlış şifre reddedildi",
+        s.needs_pass and not s.authenticate("yanlis"))
+kontrol("Doğru şifreyle açıldı, AES-256, içerik yerinde",
+        s.authenticate("Gizli-İş 9") and "AES" in (s.metadata["encryption"] or "")
+        and len(s) == len(u.doc), str(s.metadata["encryption"]))
+s.close()
+kontrol("Açık belge şifresiz kaldı ve kaydedildi sayıldı",
+        not pymupdf.open("pdf", u.doc.tobytes()).needs_pass and not u.degisti)
 u.root.destroy()
 
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)

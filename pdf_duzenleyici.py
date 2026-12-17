@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.3"
+VERSION = "4.4"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -1454,9 +1454,10 @@ def unicode_duzelt(doc):
                 doc.update_stream(tx, yeni.encode("latin-1"))
 
 
-def guvenli_kaydet(doc, hedef):
+def guvenli_kaydet(doc, hedef, sifre=None):
     """Belgeyi önce geçici dosyaya yazar, sonra hedefin yerine koyar.
-    Yazı tipleri sadece kullanılan harflerle küçültülür."""
+    Yazı tipleri sadece kullanılan harflerle küçültülür. sifre verilirse PDF AES-256 ile
+    şifrelenir (açmak için bu şifre gerekir; v4.4)."""
     kopya = pymupdf.open("pdf", doc.tobytes())
     try:
         kopya.subset_fonts()
@@ -1468,7 +1469,11 @@ def guvenli_kaydet(doc, hedef):
         pass
     gecici = hedef + ".kaydediliyor.tmp"
     try:
-        kopya.save(gecici, garbage=3, deflate=True)
+        if sifre:
+            kopya.save(gecici, garbage=3, deflate=True, encryption=pymupdf.PDF_ENCRYPT_AES_256,
+                       user_pw=sifre, owner_pw=sifre)
+        else:
+            kopya.save(gecici, garbage=3, deflate=True)
         kopya.close()
         os.replace(gecici, hedef)
     finally:
@@ -2300,6 +2305,75 @@ class BilgiPenceresi:
         return self.sonuc
 
 
+class SifrePenceresi:
+    """Kaydedilecek PDF'in şifresini iki kez sorar. bekle(): şifre ya da None (vazgeç). v4.4"""
+
+    def __init__(self, ana):
+        self.sonuc = None
+        w = self.w = tk.Toplevel(ana)
+        w.title(_t("Şifreyle Kaydet"))
+        w.configure(bg=BG)
+        w.resizable(False, False)
+        w.transient(ana)
+        ic = tk.Frame(w, bg=BG, padx=18, pady=14)
+        ic.pack(fill="both")
+        tk.Label(ic, text=_t("Kaydedilen PDF, bu şifre yazılmadan açılamaz."),
+                 font=(F, 9, "bold"), bg=BG, fg=YAZI).pack(anchor="w")
+        tablo = tk.Frame(ic, bg=BG)
+        tablo.pack(anchor="w", pady=(10, 0))
+        self.girisler = []
+        for i, yazi in enumerate((_t("Şifre:"), _t("Şifre (tekrar):"))):
+            tk.Label(tablo, text=yazi, font=(F, 9), bg=BG, fg=YAZI).grid(
+                row=i, column=0, sticky="w", padx=(0, 8), pady=3)
+            g = tk.Entry(tablo, width=28, font=(F, 10), show="•", relief="solid", bd=1)
+            g.grid(row=i, column=1, pady=3)
+            self.girisler.append(g)
+        self.goster = tk.BooleanVar(value=False)
+        tk.Checkbutton(ic, text=_t("Şifreyi göster"), variable=self.goster, font=(F, 9), bg=BG,
+                       activebackground=BG, command=self._goster).pack(anchor="w", pady=(4, 0))
+        tk.Label(ic, text=_t("Şifreyi unutmayın: program şifreyi hiçbir yere kaydetmez, "
+                             "unutulursa PDF açılamaz. Açık olan belge şifresiz kalır."),
+                 font=(F, 8), bg=BG, fg=SOLUK, wraplength=330, justify="left").pack(
+                     anchor="w", pady=(8, 0))
+        d = tk.Frame(ic, bg=BG)
+        d.pack(fill="x", pady=(12, 0))
+        tk.Button(d, text=_t("Vazgeç"), font=(F, 9), relief="solid", bd=1, bg=BG, padx=12,
+                  command=w.destroy).pack(side="right")
+        tk.Button(d, text=_t("Devam (yer seç)…"), font=(F, 9, "bold"), bg=YAZI, fg="white",
+                  relief="flat", bd=0, padx=16, pady=4, command=self._tamam).pack(
+                      side="right", padx=(0, 8))
+        w.bind("<Escape>", lambda e: w.destroy())
+        w.bind("<Return>", lambda e: self._tamam())
+        w.update_idletasks()
+        x = ana.winfo_rootx() + (ana.winfo_width() - w.winfo_width()) // 2
+        y = ana.winfo_rooty() + (ana.winfo_height() - w.winfo_height()) // 3
+        w.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        w.grab_set()
+        self.girisler[0].focus_set()
+
+    def _goster(self):
+        for g in self.girisler:
+            g.configure(show="" if self.goster.get() else "•")
+
+    def _tamam(self):
+        s1, s2 = (g.get() for g in self.girisler)
+        if not s1:
+            messagebox.showwarning(_t("Şifre"), _t("Şifre boş olamaz."), parent=self.w)
+            return
+        if s1 != s2:
+            messagebox.showwarning(_t("Şifre"), _t("İki şifre aynı değil. Tekrar yazın."),
+                                   parent=self.w)
+            self.girisler[1].delete(0, "end")
+            self.girisler[1].focus_set()
+            return
+        self.sonuc = s1
+        self.w.destroy()
+
+    def bekle(self):
+        self.w.wait_window()
+        return self.sonuc
+
+
 class SayfaNoPenceresi:
     """Sayfa numarası seçenekleri: biçim, konum, başlangıç, ilk sayfa, büyüklük."""
 
@@ -2799,6 +2873,7 @@ class Uygulama:
         om.add_command(label=_t("🔢  Sayfa numarası ekle…"), command=self.sayfa_no_sor)
         om.add_command(label=_t("🖼  Resim olarak kaydet (JPG)…"), command=self.secimi_resim_kaydet)
         om.add_separator()
+        om.add_command(label=_t("🔒  Şifreyle kaydet…"), command=self.sifreyle_kaydet)
         om.add_command(label=_t("ℹ  Belge bilgileri (yazar, program…)…"),
                        command=self.belge_bilgileri_goster)
         self.ozel_dugme.configure(menu=om)
@@ -3292,8 +3367,9 @@ class Uygulama:
             self.ipucu_yaz(_t("📝  Bu PDF'te doldurulacak form var: kutuya çift tıklayın ya da "
                            "Özel Araçlar → Formu doldur."), "uyari")
         if getattr(d, "sifreliydi", False):
-            self.ipucu_yaz(_t("🔒  Şifreli PDF açıldı. Kaydettiğiniz kopya şifresiz olur (orijinal "
-                           "şifreli olarak kalır)."), "uyari")
+            self.ipucu_yaz(_t("🔒  Şifreli PDF açıldı. Kaydet ile kaydettiğiniz kopya şifresiz olur "
+                           "(orijinal şifreli kalır). Şifreli kopya için: Özel Araçlar → Şifreyle "
+                           "kaydet."), "uyari")
         if ekler:
             self.pdf_ekle(ekler)
 
@@ -3448,6 +3524,26 @@ class Uygulama:
             self._durum_guncelle()
             self._kaydedildi_goster(hedef)
 
+    def sifreyle_kaydet(self):
+        """Şifre sorar, sonra PDF'i şifreli olarak kaydeder (v4.4)."""
+        if self.doc is None or self._suruklemede():
+            return
+        if self._kirpma is not None:
+            self.kirp_uygula()
+        sifre = SifrePenceresi(self.root).bekle()
+        if not sifre:
+            return
+        hedef = self.farkli_kaydet_sor(ek="şifreli", baslik="Şifreyle Kaydet")
+        if not hedef:
+            return
+        kopya = nesneli_kopya(self.doc, self.nesneler)
+        tamam = self._dosyaya_yaz(kopya, hedef, sifre=sifre)
+        kopya.close()
+        if tamam:
+            self.kayitli_no = self.durum_no
+            self._durum_guncelle()
+            self._kaydedildi_goster(hedef, _t('✔  Şifreli olarak kaydedildi: {0}').format(hedef))
+
     def yazdir_sor(self):
         if self.doc is None or self._suruklemede():
             return
@@ -3505,9 +3601,9 @@ class Uygulama:
             self.root.configure(cursor="")
         self.ipucu_yaz(_t('✔  {0} sayfa yazıcıya gönderildi. (Yapışkan not simgeleri basılmaz.)').format(len(sayfalar)), "tamam")
 
-    def _dosyaya_yaz(self, doc, hedef):
+    def _dosyaya_yaz(self, doc, hedef, sifre=None):
         try:
-            guvenli_kaydet(doc, hedef)
+            guvenli_kaydet(doc, hedef, sifre=sifre)
             return True
         except PermissionError:
             self.hata("Kaydederken", ek=f"hedef: {hedef}", tur="UYARI")
