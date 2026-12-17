@@ -2,6 +2,15 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.6 – 17.12.2026
+- Yeni: "⌫ Alanı Sil" açıkken ipucu şeridinde iki seçenek: "Beyaz ile kapat" (eskisi gibi)
+  ve "Siyah ile karart". Karartmada kutu siyah olur; ortası kutunun içinde kalan harfler
+  (görünmez OCR yazısı dahil), resimlerin kutuya düşen pikselleri ve tamamen kutunun içindeki
+  çizimler PDF'ten kalıcı olarak silinir. Komşu satırlar ve kutudan taşan harfler kalır.
+  Taranmış belgedeki gizli bilgi de böylece yok edilebilir.
+- Program her açılışta "Beyaz ile kapat"tan başlar (yanlışlıkla karartma olmasın diye).
+- README'deki "taranmış belgede kalıcı silme yok" sınırlaması güncellendi.
+- v4.5'in yedeği "Eski sürümler" klasöründe.
 ## v4.5 – 17.12.2026
 - Yeni: Özel Araçlar → "💧 Filigran ekle". Yazı, renk (gri/kırmızı/mavi), koyuluk
   (açık/orta/koyu), yön (çapraz/yatay) ve sayfalar (tümü/seçili) seçilir. Filigran her

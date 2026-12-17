@@ -91,8 +91,12 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
   🇹🇷 Tik, çarpı, tarih, dikdörtgen, daire ve ok.
 - **Sticky notes** (shown on hover, not printed).<br>
   🇹🇷 Yapışkan not (üstüne gelince okunur, çıktıda görünmez).
-- **Erase Area / Alanı sil:** Removes the text in a region and covers it with the paper color.<br>
-  🇹🇷 Bir bölgedeki yazıyı siler ve üstünü kâğıdın rengiyle kapatır.
+- **Erase Area / Alanı sil:** Removes the text in a region and covers it with the paper color.
+  With **Black out**, the region turns black and the text and image pixels under it are
+  permanently removed (also on scanned pages).<br>
+  🇹🇷 Bir bölgedeki yazıyı siler ve üstünü kâğıdın rengiyle kapatır. **Siyah ile karart**
+  seçilirse orası siyah olur; altındaki yazı ve resim pikselleri kalıcı olarak silinir (taranmış
+  sayfada da).
 
 ![Markup / İşaretleme](docs/screenshots/05-markup.png)
 
@@ -215,12 +219,14 @@ Pencere daralınca düğmelerde yalnızca simge kalır; üstüne gelince adı g�
   Check the result on official documents.<br>
   🇹🇷 **Yazıyı değiştirme:** yeni yazının yazı tipi orijinale benzer ama birebir aynı olmayabilir.
   Resmî belgelerde son hâline bir göz atın.
-- **Erase Area:** in digitally created PDFs the text is removed from the file. Images (scanned
-  pages, logos) are only covered; the image itself stays in the PDF. So it is not suitable for
-  permanently removing confidential information from scanned documents.<br>
-  🇹🇷 **Alanı sil:** bilgisayarda hazırlanmış PDF'te yazı PDF'ten de silinir. Ama resimlerin
-  (taranmış sayfa, logo) yalnızca üstü örtülür; resmin kendisi PDF'in içinde kalır. Bu yüzden
-  taranmış belgelerdeki gizli bilgiyi kalıcı olarak yok etmek için uygun değildir.
+- **Erase Area:** with **Cover with white**, images (scanned pages, logos) are only covered; the
+  image itself stays in the PDF. To permanently remove confidential information, use
+  **Black out**: the text, the image pixels and drawings fully inside the box are removed from
+  the file. Letters only partly inside the box stay; draw the box a little larger.<br>
+  🇹🇷 **Alanı sil:** **Beyaz ile kapat**'ta resimlerin (taranmış sayfa, logo) yalnızca üstü
+  örtülür; resmin kendisi PDF'in içinde kalır. Gizli bilgiyi kalıcı olarak yok etmek için
+  **Siyah ile karart**'ı kullanın: kutudaki yazı, resim pikselleri ve tamamen kutunun içindeki
+  çizimler dosyadan silinir. Kutuya yarısından azı giren harfler kalır; kutuyu biraz geniş çizin.
 - **Scanned PDFs:** the text is an image, so "Edit Text" cannot find it; start on an empty spot and
   draw a box to write new text over that area. Scanned pages can be searched, but the results
   cannot be replaced.<br>

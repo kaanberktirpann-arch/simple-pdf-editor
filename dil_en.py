@@ -360,6 +360,13 @@ EN = {
     'Dikdörtgen': 'Rectangle',
     'Daire': 'Circle',
     'Ok': 'Arrow',
+    # Alanı Sil: siyah karartma (v4.6)
+    '⬜ Beyaz ile kapat': '⬜ Cover with white',
+    '⬛ Siyah ile karart': '⬛ Black out',
+    "Karartılacak yerin çevresine kutu çizin ya da bir yazıya tıklayın: orası siyah olur, altındaki yazı ve resim PDF'ten kalıcı olarak silinir.": 'Draw a box around the area to black out, or click a text: it turns black, and the text and image under it are permanently removed from the PDF.',
+    "✔  {0} kalıcı olarak karartıldı: altındaki yazı ve resim de PDF'ten silindi. Yanlış olduysa Geri Al'a basın.": '✔  {0} permanently blacked out: the text and image under it were removed from the PDF too. If this was a mistake, press Undo.',
+    'Silinemedi': 'Could not erase',
+    'Alan silinemedi.\n{0}': 'The area could not be erased.\n{0}',
     # Filigran (v4.5)
     '💧  Filigran ekle…': '💧  Add watermark…',
     'Filigran Ekle': 'Add Watermark',

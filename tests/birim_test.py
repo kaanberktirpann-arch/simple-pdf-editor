@@ -178,6 +178,37 @@ u.geri_al(); u.root.update()
 kontrol("Tek Geri Al bütün filigranları kaldırdı", not any(n.get("filigran") for n in u.nesneler))
 u.root.destroy()
 
+# ---- Alanı Sil: siyah ile karart (v4.6)
+dk = pymupdf.open()
+pk = dk.new_page()
+for k in range(3):
+    pk.insert_text((72, 100 + k * 14), f"Satir {k} IBAN TR12 0006 1234", fontsize=11)
+pk.insert_text((72, 300), "OCR 5555 gizli", fontsize=11, render_mode=3)
+pm = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 100, 60), 0); pm.clear_with(200)
+pk.insert_image(pymupdf.Rect(300, 400, 500, 520), pixmap=pm)
+kar_pdf = os.path.join(T, "karart.pdf"); dk.save(kar_pdf); dk.close()
+u = P.Uygulama([]); u.root.geometry(KONUM); u.root.update()
+u.ac(kar_pdf, sormadan=True); u.root.update()
+kontrol("Alanı Sil beyazdan başlar", u.sil_siyah is False)
+u.mod_sec("sil"); u.sil_rengi_sec(True)
+u.alan_sil(kutu_gorunen=pymupdf.Rect(70, 104, 400, 117))      # sadece 2. satır (Satir 1)
+u.alan_sil(kutu_gorunen=pymupdf.Rect(60, 285, 300, 305))      # görünmez OCR yazısı
+u.alan_sil(kutu_gorunen=pymupdf.Rect(350, 430, 420, 480))     # resmin ortası
+kcikti = os.path.join(T, "karartildi.pdf")
+u._dosyaya_yaz(P.nesneli_kopya(u.doc, u.nesneler), kcikti)
+kk = pymupdf.open(kcikti)
+yazi = kk[0].get_text()
+kontrol("Karartılan satır ve OCR yazısı silindi, komşu satırlar kaldı",
+        "Satir 1" not in yazi and "5555" not in yazi and "Satir 0" in yazi and "Satir 2" in yazi,
+        repr(yazi))
+rs = pymupdf.Pixmap(kk, kk[0].get_images()[0][0])
+kontrol("Resmin kutudaki pikselleri silindi, dışı kaldı",
+        rs.pixel(37, 25) != (200, 200, 200) and rs.pixel(5, 5) == (200, 200, 200))
+siyah_kutu = any(d.get("fill") == (0.0, 0.0, 0.0) for d in kk[0].get_drawings())
+kontrol("Karartılan yer siyah", siyah_kutu)
+kk.close()
+u.root.destroy()
+
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)
 goren = []
 P.messagebox.showinfo = lambda b, m, **k: goren.append((b, m))

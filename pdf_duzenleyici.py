@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.5"
+VERSION = "4.6"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -467,6 +467,39 @@ def ustunu_kapat(page, rect, renk, metin_kutusu=None):
         page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
                               graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
     page.draw_rect(pymupdf.Rect(rect), color=None, fill=renk, overlay=True, width=0)
+
+
+def karart(page, rect):
+    """Kalıcı siyah karartma (v4.6). Ortası kutunun içinde kalan harfler (görünmez OCR
+    yazısı dahil) silinir; komşu satırlar ve kutudan taşan harfler kalır. Resimlerin kutuya
+    düşen pikselleri silinir, kutunun tamamen örttüğü çizimler kaldırılır, üstü siyah olur."""
+    rect = pymupdf.Rect(rect)
+    seritler = []                       # her satırdaki ardışık harflerin ortalarından geçen çizgi
+    for b in page.get_text("rawdict", flags=YAZI_BAYRAK)["blocks"]:
+        for l in b.get("lines", ()):
+            for s in l["spans"]:
+                dizi = None
+                for c in s["chars"]:
+                    r = pymupdf.Rect(c["bbox"])
+                    m = pymupdf.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                    if m in rect:
+                        dizi = [m, m] if dizi is None else [dizi[0], m]
+                    elif dizi is not None:
+                        seritler.append(dizi)
+                        dizi = None
+                if dizi is not None:
+                    seritler.append(dizi)
+    for a, z in seritler:
+        page.add_redact_annot(pymupdf.Rect(min(a.x, z.x) - .05, min(a.y, z.y) - .05,
+                                           max(a.x, z.x) + .05, max(a.y, z.y) + .05))
+    if seritler:
+        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                              graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                              text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+    page.add_redact_annot(rect, fill=(0, 0, 0))
+    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_PIXELS,
+                          graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+                          text=pymupdf.PDF_REDACT_TEXT_NONE)
 
 
 # ----------------------------------------------------------------------
@@ -965,10 +998,14 @@ def kase_nesnesi(page, kutu_gorunen, veri, ad):
     return resim_nesnesi(r, veri, ad, page.rotation)
 
 
-def kutu_kapat(page, rect_gorunen, arka=None):
-    """Görünen sayfa koordinatındaki kutunun üstünü kâğıt rengiyle kapatır (yazı silinir)."""
+def kutu_kapat(page, rect_gorunen, arka=None, siyah=False):
+    """Görünen sayfa koordinatındaki kutunun üstünü kâğıt rengiyle kapatır (yazı silinir).
+    siyah=True: kalıcı siyah karartma (karart)."""
     rect = pymupdf.Rect(rect_gorunen) * page.derotation_matrix
     rect.normalize()
+    if siyah:
+        karart(page, rect)
+        return
     ustunu_kapat(page, rect, arka_plan_rengi(page, rect) if arka is None else arka)
 
 
@@ -2890,6 +2927,7 @@ class Uygulama:
         self.kalem_renk = renk if renk in dict(KALEM_RENKLERI) else KALEM_RENKLERI[0][0]
         kal = ayar_oku("kalem_kalinlik")
         self.kalem_kalinlik = kal if kal in dict(KALEM_KALINLIKLARI) else KALEM_KALINLIKLARI[1][0]
+        self.sil_siyah = False          # Alanı Sil: her açılışta beyazdan başlar (v4.6)
 
         self._arayuz()
         self._baslik_guncelle()
@@ -3349,6 +3387,14 @@ class Uygulama:
                 yazi += _t('   Resim: {0}').format(self._kase_adi())
             dugmeler = ((_t("Başka resim seç…"), self.kase_resmi_sec),
                         (_t("✍ İmza çiz…"), self.imza_ciz))
+        elif self.mod == "sil":
+            if self.sil_siyah:
+                yazi = _t("Karartılacak yerin çevresine kutu çizin ya da bir yazıya tıklayın: "
+                          "orası siyah olur, altındaki yazı ve resim PDF'ten kalıcı olarak silinir.")
+            dugmeler = ((_t("⬜ Beyaz ile kapat"), lambda: self.sil_rengi_sec(False),
+                         not self.sil_siyah),
+                        (_t("⬛ Siyah ile karart"), lambda: self.sil_rengi_sec(True),
+                         self.sil_siyah))
         elif self.mod == "kalem" or self.mod in SEKIL_MODLARI:
             dugmeler =tuple((_t(ad), lambda a=ad: self.kalem_ayarla(renk=a), ad == self.kalem_renk)
                              for ad, _r in KALEM_RENKLERI) + (None,) + tuple(
@@ -5748,17 +5794,34 @@ class Uygulama:
         """Seçilen alanı (ya da tıklanan yazıyı) kâğıdın rengiyle kapatır. Yazılı PDF'te
         oradaki yazı PDF'ten de silinir (kopyalanamaz, aranamaz)."""
         p = self.doc[self.aktif]
+        siyah = self.sil_siyah
         self.kayit_noktasi()
-        if parca is not None:
-            ustunu_kapat(p, parca["rect"], arka_plan_rengi(p, parca["rect"]))
-            ne = f"“{parca['metin'][:30]}”"
-        else:
-            kutu_kapat(p, kutu_gorunen)
-            ne = _t("Seçilen alan")
+        try:
+            if parca is not None:
+                if siyah:
+                    karart(p, parca["rect"])
+                else:
+                    ustunu_kapat(p, parca["rect"], arka_plan_rengi(p, parca["rect"]))
+                ne = f"“{parca['metin'][:30]}”"
+            else:
+                kutu_kapat(p, kutu_gorunen, siyah=siyah)
+                ne = _t("Seçilen alan")
+        except Exception as e:
+            self._geri_yukle(self.gecmis.pop())
+            self.hata("Alan silinirken", ek="siyah" if siyah else "beyaz")
+            hata_kutusu(self.root, _t("Silinemedi"), _t('Alan silinemedi.\n{0}').format(_sade_mesaj(e)))
+            return
         self._parcalar = sayfa_yazilari(p)
         self._degisti(sadece_sayfa=True)
-        self.ipucu_yaz(_t("✔  {0} silindi. Yanlış olduysa Geri Al'a basın.").format(ne), "tamam",
-                       dugmeler=((_t("Geri Al"), self.geri_al),))
+        yazi = (_t("✔  {0} kalıcı olarak karartıldı: altındaki yazı ve resim de PDF'ten silindi. "
+                   "Yanlış olduysa Geri Al'a basın.") if siyah else
+                _t("✔  {0} silindi. Yanlış olduysa Geri Al'a basın."))
+        self.ipucu_yaz(yazi.format(ne), "tamam", dugmeler=((_t("Geri Al"), self.geri_al),))
+
+    def sil_rengi_sec(self, siyah):
+        """Alanı Sil: beyazla kapat ya da siyahla kalıcı karart (v4.6)."""
+        self.sil_siyah = bool(siyah)
+        self._mod_ipucu()
 
     def kutu_degistir(self, kutu_gorunen):
         p = self.doc[self.aktif]
