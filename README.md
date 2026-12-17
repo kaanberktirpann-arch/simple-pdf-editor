@@ -237,6 +237,10 @@ python pdf_duzenleyici.py
 - **Main libraries / Başlıca kütüphaneler:** [PyMuPDF](https://github.com/pymupdf/PyMuPDF)
   (PDF), Tkinter (UI / pencere), Pillow (images / resim), tkinterdnd2 (drag and drop /
   sürükle-bırak), winrt (Windows text recognition / yazı tanıma).
+- **Tests / Testler:** `python tests/run_tests.py` runs all tests with sample PDFs (about 2 minutes,
+  Windows only). Details are at the top of `tests/run_tests.py`.<br>
+  🇹🇷 `python tests/run_tests.py` bütün testleri örnek PDF'lerle çalıştırır (yaklaşık 2 dakika,
+  yalnız Windows). Ayrıntılar `tests/run_tests.py` dosyasının başında.
 - **Exe package / Exe paketi:** built with PyInstaller, see `paketleme/NASIL.txt` (in Turkish).<br>
   🇹🇷 PyInstaller ile yapılır: `paketleme/NASIL.txt`.
 - **Optional logo / İsteğe bağlı logo:** put `logo.png` (and `logo_2x.png` for high-DPI screens)
