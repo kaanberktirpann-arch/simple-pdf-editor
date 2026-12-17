@@ -2,6 +2,15 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.5 – 17.12.2026
+- Yeni: Özel Araçlar → "💧 Filigran ekle". Yazı, renk (gri/kırmızı/mavi), koyuluk
+  (açık/orta/koyu), yön (çapraz/yatay) ve sayfalar (tümü/seçili) seçilir. Filigran her
+  sayfanın ortasına, sayfayı dolduracak büyüklükte, yarı saydam yazı olarak eklenir;
+  döndürülmüş ve yatay sayfalarda da ortada durur. Hepsi tek Geri Al ile kalkar.
+- Filigran sayfanın ortasını kapladığı için sadece "☝ Seç / Gez" açıkken tutulur (taşınır,
+  Delete ile silinir, çift tıklayıp düzeltilir); diğer araçlarda tıklama altındaki yazıya gider.
+- Son seçilen filigran ayarları hatırlanır.
+- v4.4'ün yedeği "Eski sürümler" klasöründe.
 ## v4.4 – 17.12.2026
 - Yeni: Özel Araçlar → "🔒 Şifreyle kaydet". Şifre iki kez sorulur, sonra kayıt yeri
   seçilir; PDF AES-256 ile şifrelenir ve şifre yazılmadan açılamaz. Program şifreyi hiçbir

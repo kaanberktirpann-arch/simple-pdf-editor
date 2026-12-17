@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.4"
+VERSION = "4.5"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -421,9 +421,10 @@ def _goruntu_noktasi(page, x, y):
     return pymupdf.Point(x, y) * page.derotation_matrix
 
 
-def satir_yaz(page, taban, metin, boyut, renk, font_yolu, aci=0, morph=None):
+def satir_yaz(page, taban, metin, boyut, renk, font_yolu, aci=0, morph=None, opaklik=1):
     """Bir satırı kelime kelime yazar. (Tek parça yazılınca PDF'ten kopyalanan
-    yazıda boşluklar tuhaf bir karaktere dönüşüyor; kelime kelime yazınca düzgün.)"""
+    yazıda boşluklar tuhaf bir karaktere dönüşüyor; kelime kelime yazınca düzgün.)
+    opaklik < 1: yarı saydam (filigran, v4.5)."""
     f = font_nesnesi(font_yolu)
     yon = YON[aci % 360]
     bosluk = f.text_length(" ", fontsize=boyut)
@@ -432,7 +433,8 @@ def satir_yaz(page, taban, metin, boyut, renk, font_yolu, aci=0, morph=None):
     for kelime in metin.split(" "):
         if kelime:
             page.insert_text((x, y), kelime, fontsize=boyut, fontfile=font_yolu,
-                             fontname=ad, color=renk, rotate=aci, morph=morph)
+                             fontname=ad, color=renk, rotate=aci, morph=morph,
+                             fill_opacity=opaklik)
         adim = f.text_length(kelime, fontsize=boyut) + bosluk
         x, y = x + yon[0] * adim, y + yon[1] * adim
 
@@ -837,7 +839,43 @@ def nesne_ciz(page, n):
         kay = (w - sw) if n["saga"] else 0
         x = n["x"] + d[0] * kay + a[0] * i * SATIR_ARALIGI * fs
         y = n["y"] + d[1] * kay + a[1] * i * SATIR_ARALIGI * fs
-        satir_yaz(page, (x, y), s, fs, n["renk"], n["font"], n["aci"], morph)
+        satir_yaz(page, (x, y), s, fs, n["renk"], n["font"], n["aci"], morph,
+                  n.get("opaklik", 1))
+
+
+# ---- filigran (v4.5): her sayfaya ortalanmış, yarı saydam yazı parçası
+FILIGRAN_RENKLERI = [("Gri", (0.45, 0.45, 0.45)), ("Kırmızı", (0.85, 0.1, 0.1)),
+                     ("Mavi", (0.1, 0.25, 0.75))]
+FILIGRAN_KOYULUK = [("Açık", 0.15), ("Orta", 0.3), ("Koyu", 0.5)]
+
+
+def filigran_nesnesi(page, metin, renk, opaklik, capraz=True):
+    """Sayfanın (ekranda görünen hâlinin) ortasına, sayfayı dolduracak büyüklükte filigran.
+    capraz: sol alttan sağ üste doğru; değilse yatay."""
+    font = yazi_tipi_sec("", True)
+    f = font_nesnesi(font)
+    satirlar = metin.split("\n")
+    uzun = max(f.text_length(s, fontsize=1) for s in satirlar) or 1
+    yuksek = (f.ascender - f.descender) + SATIR_ARALIGI * (len(satirlar) - 1)
+    pw, ph = page.rect.width, page.rect.height
+    if capraz:
+        a = math.atan2(ph, pw)
+        c, s = math.cos(a), math.sin(a)
+        boyut = min(0.8 * pw / (uzun * c + yuksek * s), 0.8 * ph / (uzun * s + yuksek * c))
+        donme = round(-math.degrees(a)) % 360
+    else:
+        boyut = min(0.8 * pw / uzun, 0.8 * ph / yuksek)
+        donme = 0
+    boyut = round(max(8, min(boyut, 160)) * 2) / 2
+    n = ekle_nesnesi(page, metin, (0, 0), boyut, renk, font, kalin=True)
+    n.update(donme=donme, opaklik=float(opaklik), filigran=True)
+    g = nesne_kutusu(n) * page.rotation_matrix          # görünen sayfadaki kutusu
+    g.normalize()
+    m = page.rect
+    v = (pymupdf.Point((m.x0 + m.x1 - g.x0 - g.x1) / 2, (m.y0 + m.y1 - g.y0 - g.y1) / 2)
+         * page.derotation_matrix - pymupdf.Point(0, 0) * page.derotation_matrix)
+    nesne_kaydir(n, v.x, v.y)
+    return n
 
 
 def nesne_kaydir(n, dx, dy):
@@ -2305,6 +2343,84 @@ class BilgiPenceresi:
         return self.sonuc
 
 
+class FiligranPenceresi:
+    """Filigran seçenekleri: yazı, renk, koyuluk, yön, sayfalar. bekle(): sözlük ya da None. v4.5"""
+
+    def __init__(self, ana, onceki, secili_sayisi):
+        self.sonuc = None
+        w = self.w = tk.Toplevel(ana)
+        w.title(_t("Filigran Ekle"))
+        w.configure(bg=BG)
+        w.resizable(False, False)
+        w.transient(ana)
+        ic = tk.Frame(w, bg=BG, padx=18, pady=14)
+        ic.pack(fill="both")
+
+        def baslik(yazi):
+            tk.Label(ic, text=yazi, font=(F, 9, "bold"), bg=BG, fg=YAZI).pack(anchor="w",
+                                                                                pady=(8, 0))
+
+        def secenekler(degisken, liste, ceviri=True):
+            sat = tk.Frame(ic, bg=BG)
+            sat.pack(anchor="w")
+            for ad, deger in liste:
+                tk.Radiobutton(sat, text=_t(ad) if ceviri else ad, variable=degisken, value=deger,
+                               font=(F, 9), bg=BG, activebackground=BG).pack(side="left",
+                                                                            padx=(0, 6))
+        tk.Label(ic, text=_t("Yazı:"), font=(F, 9, "bold"), bg=BG, fg=YAZI).pack(anchor="w")
+        self.giris = tk.Entry(ic, width=34, font=(F, 11), relief="solid", bd=1)
+        self.giris.insert(0, onceki.get("metin") or _t("GİZLİ"))
+        self.giris.select_range(0, "end")
+        self.giris.pack(fill="x", pady=(2, 0), ipady=3)
+        baslik(_t("Renk:"))
+        renkler = [ad for ad, _ in FILIGRAN_RENKLERI]
+        self.renk = tk.StringVar(value=onceki.get("renk") if onceki.get("renk") in renkler
+                                 else renkler[0])
+        secenekler(self.renk, [(ad, ad) for ad in renkler])
+        baslik(_t("Koyuluk:"))
+        self.koyuluk = tk.DoubleVar(value=onceki.get("opaklik", FILIGRAN_KOYULUK[0][1]))
+        secenekler(self.koyuluk, FILIGRAN_KOYULUK)
+        baslik(_t("Yön:"))
+        self.capraz = tk.BooleanVar(value=onceki.get("capraz", True))
+        secenekler(self.capraz, [("Çapraz", True), ("Yatay", False)])
+        baslik(_t("Sayfalar:"))
+        self.secili = tk.BooleanVar(value=False)
+        secenekler(self.secili, [(_t("Tüm sayfalar"), False),
+                                 (_t("Seçili sayfalar ({0})").format(secili_sayisi), True)],
+                   ceviri=False)
+        tk.Label(ic, text=_t("Her sayfaya ayrı bir yazı olarak eklenir: \"☝ Seç / Gez\" açıkken "
+                             "tutup taşınır, Delete ile silinir. Hepsi tek Geri Al ile kalkar."),
+                 font=(F, 8), bg=BG, fg=SOLUK, wraplength=360, justify="left").pack(
+                     anchor="w", pady=(10, 0))
+        d = tk.Frame(ic, bg=BG)
+        d.pack(fill="x", pady=(12, 0))
+        tk.Button(d, text=_t("Vazgeç"), font=(F, 9), relief="solid", bd=1, bg=BG, padx=12,
+                  command=w.destroy).pack(side="right")
+        tk.Button(d, text=_t("Ekle"), font=(F, 9, "bold"), bg=YAZI, fg="white", relief="flat",
+                  bd=0, padx=16, pady=4, command=self._tamam).pack(side="right", padx=(0, 8))
+        w.bind("<Escape>", lambda e: w.destroy())
+        w.bind("<Return>", lambda e: self._tamam())
+        w.update_idletasks()
+        x = ana.winfo_rootx() + (ana.winfo_width() - w.winfo_width()) // 2
+        y = ana.winfo_rooty() + (ana.winfo_height() - w.winfo_height()) // 3
+        w.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        w.grab_set()
+        self.giris.focus_set()
+
+    def _tamam(self):
+        metin = self.giris.get().strip()
+        if not metin:
+            messagebox.showwarning(_t("Filigran"), _t("Filigran yazısı boş olamaz."), parent=self.w)
+            return
+        self.sonuc = {"metin": metin, "renk": self.renk.get(), "opaklik": self.koyuluk.get(),
+                      "capraz": self.capraz.get(), "secili": self.secili.get()}
+        self.w.destroy()
+
+    def bekle(self):
+        self.w.wait_window()
+        return self.sonuc
+
+
 class SifrePenceresi:
     """Kaydedilecek PDF'in şifresini iki kez sorar. bekle(): şifre ya da None (vazgeç). v4.4"""
 
@@ -2871,6 +2987,7 @@ class Uygulama:
         om.add_command(label=_t("🔍  Bul / Değiştir…"), accelerator="Ctrl+F", command=self.ara_ac)
         om.add_command(label=_t("📝  Formu doldur…"), command=self.form_doldur)
         om.add_command(label=_t("🔢  Sayfa numarası ekle…"), command=self.sayfa_no_sor)
+        om.add_command(label=_t("💧  Filigran ekle…"), command=self.filigran_sor)
         om.add_command(label=_t("🖼  Resim olarak kaydet (JPG)…"), command=self.secimi_resim_kaydet)
         om.add_separator()
         om.add_command(label=_t("🔒  Şifreyle kaydet…"), command=self.sifreyle_kaydet)
@@ -4372,6 +4489,10 @@ class Uygulama:
             if abs(cx - hx) <= self.px(8) and abs(cy - hy) <= self.px(8):
                 return sec, "boyut"
         for n in reversed(sayfadakiler):           # en son eklenen en üstte
+            # filigran sayfanın ortasını kaplar: sadece "Seç / Gez"de tutulur, diğer
+            # araçlarda tıklama altındaki yazıya/yere gider (v4.5)
+            if n.get("filigran") and self.mod != "gez":
+                continue
             if self._icinde(n, cx, cy):
                 return n, "tasi"
         return None, None
@@ -5390,6 +5511,38 @@ class Uygulama:
             return
         self._degisti(sadece_sayfa=True)
         self.ipucu_yaz(_t("✔  Belge bilgileri temizlendi. Kaydedince PDF'e yazılır; vazgeçerseniz Geri Al (Ctrl+Z)."), "tamam")
+
+    def filigran_sor(self):
+        if self.doc is None or self._suruklemede():
+            return
+        self._kirp_kapat()
+        secili = sorted(self.secili) or [self.aktif]
+        ayar = FiligranPenceresi(self.root, ayar_oku("filigran", {}) or {}, len(secili)).bekle()
+        if ayar:
+            ayar_yaz("filigran", {k: ayar[k] for k in ("metin", "renk", "opaklik", "capraz")})
+            self.filigran_ekle(ayar, secili if ayar["secili"] else range(len(self.doc)))
+
+    def filigran_ekle(self, ayar, sayfalar):
+        """Verilen sayfalara filigran ekler (taşınabilir parça; tek Geri Al adımı). v4.5"""
+        renk = dict(FILIGRAN_RENKLERI).get(ayar["renk"], FILIGRAN_RENKLERI[0][1])
+        self.kayit_noktasi()
+        try:
+            sayi = 0
+            for i in sayfalar:
+                n = filigran_nesnesi(self.doc[i], ayar["metin"], renk, ayar["opaklik"],
+                                     ayar["capraz"])
+                self._nesne_ekle(n, sayfa=i, sec=False)
+                sayi += 1
+        except Exception as e:
+            self._geri_yukle(self.gecmis.pop())
+            self.hata("Filigran eklenirken")
+            hata_kutusu(self.root, _t("Eklenemedi"), _t('Filigran eklenemedi.\n{0}').format(_sade_mesaj(e)))
+            return
+        self.secili_nesne = None
+        if self.mod != "gez":
+            self.mod_sec("gez")
+        self._degisti()
+        self.ipucu_yaz(_t('✔  {0} sayfaya filigran eklendi. Beğenmezseniz Geri Al (Ctrl+Z); tek tek taşıyıp silebilirsiniz.').format(sayi), "tamam")
 
     def sayfa_no_sor(self):
         if self.doc is None or self._suruklemede():

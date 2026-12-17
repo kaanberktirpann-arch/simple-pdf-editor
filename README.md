@@ -103,6 +103,8 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
   ekleme; boş sayfa ekleme.
 - **Page numbers / Sayfa numarası:** format, position, starting number, skip the cover page.<br>
   🇹🇷 Biçim, yer, ilk numara, kapak sayfasını atlama.
+- **Watermark / Filigran:** text, color, strength, diagonal or horizontal; all or selected pages.<br>
+  🇹🇷 Yazı, renk, koyuluk, çapraz ya da yatay; tüm ya da seçili sayfalar.
 - **Fill in PDF forms.** 🇹🇷 PDF formlarını doldurma.
 
 **Pages:** a second PDF was added, one page rotated, two pages selected.<br>

@@ -146,6 +146,36 @@ kontrol("Doğru şifreyle açıldı, AES-256, içerik yerinde",
 s.close()
 kontrol("Açık belge şifresiz kaldı ve kaydedildi sayıldı",
         not pymupdf.open("pdf", u.doc.tobytes()).needs_pass and not u.degisti)
+
+# ---- filigran (v4.5)
+u.doc[0].set_rotation(90)
+u.doc.insert_page(-1, width=842, height=595)
+u.filigran_ekle({"metin": "GİZLİ", "renk": "Kırmızı", "opaklik": 0.3, "capraz": True},
+                range(len(u.doc)))
+fil = [n for n in u.nesneler if n.get("filigran")]
+ortada = True
+for n in fil:
+    p = u.doc[n["sayfa"]]
+    g, m = P.nesne_dis_kutusu(p, n), p.rect
+    ortada &= (m.contains(g) and abs((g.x0 + g.x1) - (m.x0 + m.x1)) < 2
+               and abs((g.y0 + g.y1) - (m.y0 + m.y1)) < 2)
+kontrol("Filigran her sayfada, ortada ve sayfanın içinde (döndürülmüş, yatay sayfa)",
+        len(fil) == len(u.doc) and ortada and u.mod == "gez")
+ek = u.sayfadan_ekrana(u.doc[u.aktif].rect)
+mx, my = (ek[0] + ek[2]) / 2, (ek[1] + ek[3]) / 2
+secilen = u._nesne_bul(mx, my)[0]
+u.mod_sec("ekle"); diger = u._nesne_bul(mx, my)[0]; u.mod_sec("gez")
+kontrol("Filigran sadece Seç / Gez'de tutuluyor", secilen is not None and secilen.get("filigran")
+        and diger is None)
+fcikti = os.path.join(T, "filigranli.pdf")
+u._dosyaya_yaz(P.nesneli_kopya(u.doc, u.nesneler), fcikti)
+fk = pymupdf.open(fcikti)
+saydam = any("/ca 0.3" in fk.xref_object(x, compressed=True).replace("/ca .3", "/ca 0.3")
+             for x in range(1, fk.xref_length()))
+kontrol("Kaydedilen PDF'te filigran yazısı ve saydamlık var",
+        all("GİZLİ" in p.get_text() for p in fk) and saydam)
+u.geri_al(); u.root.update()
+kontrol("Tek Geri Al bütün filigranları kaldırdı", not any(n.get("filigran") for n in u.nesneler))
 u.root.destroy()
 
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)
