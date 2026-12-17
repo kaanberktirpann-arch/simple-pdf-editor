@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.1"
+VERSION = "4.2"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -927,38 +927,11 @@ def kase_nesnesi(page, kutu_gorunen, veri, ad):
     return resim_nesnesi(r, veri, ad, page.rotation)
 
 
-# Tek adımda değiştir/ekle (eski kullanım; testlerde de kullanılır)
-def yazi_yaz(page, metin, sol_ust_gorunen, boyut, renk, font_yolu):
-    nesne_ciz(page, ekle_nesnesi(page, metin, sol_ust_gorunen, boyut, renk, font_yolu))
-
-
-def yazi_degistir_parca(page, parca, yeni, boyut, renk, kalin, saga_yasla, arka=None):
-    """Tıklanarak seçilen yazı parçasını yenisiyle değiştirir."""
-    rect = parca["rect"]
-    ustunu_kapat(page, rect, arka_plan_rengi(page, rect) if arka is None else arka)
-    if yeni.strip():
-        nesne_ciz(page, parca_nesnesi(parca, yeni, boyut, renk, kalin, saga_yasla))
-
-
 def kutu_kapat(page, rect_gorunen, arka=None):
+    """Görünen sayfa koordinatındaki kutunun üstünü kâğıt rengiyle kapatır (yazı silinir)."""
     rect = pymupdf.Rect(rect_gorunen) * page.derotation_matrix
     rect.normalize()
     ustunu_kapat(page, rect, arka_plan_rengi(page, rect) if arka is None else arka)
-
-
-def yazi_degistir_kutu(page, rect_gorunen, yeni, boyut, renk, kalin, saga_yasla,
-                       font_adi="", arka=None):
-    """Fareyle çizilen kutunun üstünü kapatır, yeni yazıyı kutunun içine yazar."""
-    kutu_kapat(page, rect_gorunen, arka)
-    if yeni.strip():
-        nesne_ciz(page, kutu_nesnesi(page, rect_gorunen, yeni, boyut, renk, kalin, saga_yasla,
-                                     font_adi))
-
-
-def resim_ekle(page, rect_gorunen, resim_yolu):
-    with open(resim_yolu, "rb") as f:
-        veri = f.read()
-    nesne_ciz(page, kase_nesnesi(page, rect_gorunen, veri, os.path.basename(resim_yolu)))
 
 
 def kutudaki_yazi(page, rect):

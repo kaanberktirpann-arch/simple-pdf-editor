@@ -2,6 +2,11 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.2 – 17.12.2026
+- Kod temizliği: hiçbir yerden çağrılmayan 4 eski işlev silindi (yazi_yaz,
+  yazi_degistir_parca, yazi_degistir_kutu, resim_ekle; eskiden sadece testler
+  kullanıyordu). Programın davranışı değişmedi.
+- v4.1'in yedeği "Eski sürümler" klasöründe.
 ## v4.1 – 17.12.2026
 - Kalem, fosforlu kalem ve şekillerin PDF'e yazılan bilgisi (yazan / konu) artık seçili dilde
   ("PDF Editor", "Pen", "Highlighter", "Rectangle"…). Önceden her zaman Türkçe yazılıyordu;
