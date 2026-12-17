@@ -97,7 +97,10 @@ try:
     kontrol("İlk kurulum: İngilizce başladı ve kaydedildi", P.DIL == "en" and ay.get("dil") == "en", str(ay))
     kontrol("Pencere başlığı İngilizce", r.title().startswith("PDF Editor v" + P.VERSION), r.title())
     kontrol("Dil düğmesi '🌐 EN ▾'", u.dil_dugme.cget("text") == "🌐 EN ▾")
-    kontrol("Kaşe düğmesi İngilizce", u.mod_dugmeleri["kase"].cget("text") == "◉  Stamp / Signature",
+    if u._seviye == 2:      # ekran dar: araç çubuğunda sadece simgeler (ör. GitHub makinesi)
+        print("ATLANDI Kaşe düğmesi İngilizce: ekran dar, düğmede sadece simge var", flush=True)
+    else:
+      kontrol("Kaşe düğmesi İngilizce", u.mod_dugmeleri["kase"].cget("text") == "◉  Stamp / Signature",
             u.mod_dugmeleri["kase"].cget("text"))
     kalan = turkce_kalanlar(r)
     kontrol("Ana pencerede Türkçe yazı kalmadı (EN)", not kalan, str(kalan[:10]))
@@ -153,7 +156,10 @@ try:
     ay = json.load(open(T + "/ayar/PDF Duzenleyici/ayarlar.json", encoding="utf-8"))
     kontrol("TR'ye geçti, kaydedildi", P.DIL == "tr" and ay.get("dil") == "tr")
     kontrol("Başlık Türkçe", r.title().startswith("PDF Düzenleyici v" + P.VERSION), r.title())
-    kontrol("Kaşe düğmesi Türkçe", u.mod_dugmeleri["kase"].cget("text") == "◉  Kaşe / İmza",
+    if u._seviye == 2:      # ekran dar: araç çubuğunda sadece simgeler (ör. GitHub makinesi)
+        print("ATLANDI Kaşe düğmesi Türkçe: ekran dar, düğmede sadece simge var", flush=True)
+    else:
+      kontrol("Kaşe düğmesi Türkçe", u.mod_dugmeleri["kase"].cget("text") == "◉  Kaşe / İmza",
             u.mod_dugmeleri["kase"].cget("text"))
     kontrol("Sürüm yazısı Türkçe", "Geliştiren" in u.surum_etiket.cget("text"))
     ing = [y for y in yazilar(r) if y in P._TR and y not in {ad for _, ad in P.DILLER}]

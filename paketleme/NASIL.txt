@@ -1,5 +1,16 @@
 PAYLAŞIM PAKETİ NASIL HAZIRLANIR
 ================================
+OTOMATİK YOL (GitHub Actions, .github/workflows/release.yml):
+  1) pdf_duzenleyici.py VERSION, OKUBENI.txt ilk satırı ve DEGISIKLIKLER.md aynı sürüm olsun;
+     commit edip gönder.
+  2) Sürüm etiketini gönder:   git tag v4.3   ve   git push origin v4.3
+  3) GitHub testleri çalıştırır, logosuz paketi ve zip'i yapar, kurup açıp kaldırarak dener,
+     TASLAK Release oluşturur. Sürüm notlarını yazıp "Publish" ile yayınla.
+  Etiket VERSION ile uyuşmazsa ya da depoda logo varsa iş durur.
+  Sadece zip'i görmek için: Actions > Release > Run workflow (yayınlamaz; zip "Artifacts"ta).
+  Her gönderimde testler de kendiliğinden çalışır (.github/workflows/tests.yml).
+
+ELLE YOL (bilgisayarda):
 1) Temiz bir Python sanal ortamı (venv) kur, requirements.txt'yi yükle
    (proje klasörünün DIŞINDA bir yerde, ör. geçici klasörde):
      python -m venv venv

@@ -378,6 +378,10 @@ def _():
         return b.winfo_ismapped() and b.winfo_rootx() + b.winfo_width() <= r.winfo_rootx() + r.winfo_width() + 2 and b.winfo_width() > 20
     for gen, beklenen in ((1800, 0), (u._seviye_gen[1] + 5, 1), (700, 2), (1800, 0)):
         pencere(gen)
+        if r.winfo_width() < gen - 10:        # ekran dar (ör. GitHub'ın 1024 piksellik makinesi)
+            print(f"ATLANDI {gen} piksel: ekran bu kadar geniş değil ({r.winfo_screenwidth()} piksel)",
+                  flush=True)
+            continue
         kontrol(f"{gen} piksel: araç çubuğu seviye {beklenen}, Kaydet görünüyor",
                 u._seviye == beklenen and kaydet_gorunur(),
                 f"seviye {u._seviye}, Kaydet yazısı '{u.dugme_kaydet.cget('text')}'")

@@ -41,11 +41,12 @@ def main():
         except subprocess.TimeoutExpired:
             cikti = "ZAMAN AŞIMI (15 dk)"
         kalanlar = [s for s in cikti.splitlines() if s.startswith("KALDI")]
-        for s in kalanlar:
+        atlananlar = [s for s in cikti.splitlines() if s.startswith("ATLANDI")]
+        for s in kalanlar + atlananlar:     # ATLANDI: bu bilgisayarda denenemedi (ör. ekran dar)
             print("  " + s)
         m = re.search(r"=== (\d+) / (\d+) geçti ===", cikti)
         if m and m.group(1) == m.group(2) and not kalanlar:
-            durum = f"{m.group(1)}/{m.group(2)}"
+            durum = f"{m.group(1)}/{m.group(2)}" + (f", {len(atlananlar)} atlandı / skipped" if atlananlar else "")
         else:
             hepsi_tamam = False
             durum = f"{m.group(1)}/{m.group(2)}" if m else "ÇÖKTÜ"
