@@ -1,0 +1,31 @@
+# Her gönderimde ve pull request'te testleri Windows'ta çalıştırır.
+# Runs the tests on Windows for every push and pull request.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+
+      - name: Install requirements
+        run: python -m pip install -r paketleme/requirements.txt
+
+      - name: Run tests
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tests/run_tests.py

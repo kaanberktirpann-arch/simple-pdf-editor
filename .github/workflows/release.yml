@@ -1,0 +1,112 @@
+# Paket: "v4.3" gibi bir etiket gönderilince testleri çalıştırır, logosuz paketi ve zip'i
+# hazırlar, TASLAK bir Release oluşturur (yayınlamak elle yapılır). Elle başlatılırsa
+# (Actions > Release > Run workflow) sadece zip'i hazırlar; "Artifacts" bölümünden indirilir.
+# Package: on a tag like "v4.3", runs the tests, builds the logo-free package and zip and
+# creates a DRAFT release (publishing is done by hand). Started by hand, it only builds the zip.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r paketleme/requirements.txt
+      - name: Run tests
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tests/run_tests.py
+
+  package:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r paketleme/requirements.txt
+
+      - name: Read version
+        id: ver
+        run: |
+          $v = (Select-String pdf_duzenleyici.py -Pattern '^VERSION = "([\d.]+)"').Matches[0].Groups[1].Value
+          if (-not $v) { throw "VERSION not found in pdf_duzenleyici.py" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME does not match VERSION $v in pdf_duzenleyici.py"
+          }
+          $okubeni = Get-Content paketleme/OKUBENI.txt -TotalCount 1 -Encoding utf8
+          if ($okubeni -notmatch "v$([regex]::Escape($v))\s*$") { throw "OKUBENI.txt first line is not v$v" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build exe (PyInstaller)
+        run: |
+          if (Get-ChildItem -Filter 'logo*.png') { throw "logo file in the repository: the public package must be logo-free" }
+          python -m PyInstaller --noconfirm --distpath build/dist --workpath build/work paketleme/PDFDuzenleyici.spec
+
+      - name: Assemble package folder and zip
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $klasor = "build/pkg/Simple PDF Editor v$v"
+          New-Item -ItemType Directory "$klasor/program" -Force | Out-Null
+          Copy-Item build/dist/PDFDuzenleyici/* "$klasor/program" -Recurse
+          Copy-Item paketleme/kur.ps1, paketleme/kaldir.ps1 "$klasor/program"
+          Copy-Item paketleme/Kur.bat, "paketleme/Kaldır.bat", paketleme/OKUBENI.txt, DEGISIKLIKLER.md $klasor
+          if (Get-ChildItem $klasor -Recurse -Filter 'logo*') { throw "logo found in package" }
+          if (-not (Test-Path "$klasor/program/PDFDuzenleyici.exe")) { throw "exe missing" }
+          Compress-Archive -Path $klasor -DestinationPath "build/Simple-PDF-Editor-v$v.zip"
+          Get-Item "build/Simple-PDF-Editor-v$v.zip" | Format-Table Name, Length
+
+      - name: Smoke test (install, start, uninstall)
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $prog = "build/pkg/Simple PDF Editor v$v/program"
+          $k = "$env:RUNNER_TEMP/kurtest"
+          New-Item -ItemType Directory "$k/masa", "$k/sendto", "$k/ayar" -Force | Out-Null
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$prog/kur.ps1" -Hedef "$k/kurulu" -Masaustu "$k/masa" -SendTo "$k/sendto" -Sormadan
+          if ($LASTEXITCODE -ne 0) { throw "install failed" }
+          $env:LOCALAPPDATA = "$k/ayar"
+          $p = Start-Process "$k/kurulu/PDFDuzenleyici.exe" -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "program exited right after start (code $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
+          if (Test-Path "$k/ayar/PDF Duzenleyici/hata.log") { Get-Content "$k/ayar/PDF Duzenleyici/hata.log"; throw "error log was written" }
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$prog/kaldir.ps1" -Hedef "$k/kurulu" -Masaustu "$k/masa" -SendTo "$k/sendto" -Ayarlar "$k/ayar/PDF Duzenleyici" -Sormadan -AyarlariSil
+          if (Test-Path "$k/kurulu") { throw "uninstall left files" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Simple-PDF-Editor-v${{ steps.ver.outputs.version }}
+          path: build/Simple-PDF-Editor-v${{ steps.ver.outputs.version }}.zip
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $notlar = @"
+          Draft created automatically. Write the release notes, then publish.
+          Taslak otomatik oluşturuldu. Sürüm notlarını yazıp yayınlayın.
+
+          ## Install / Kurulum
+
+          Download ``Simple-PDF-Editor-v$v.zip``, extract it and double-click ``Kur.bat``.<br>
+          ``Simple-PDF-Editor-v$v.zip`` dosyasını indirip ayıklayın, ``Kur.bat`` dosyasına çift tıklayın.
+          "@
+          gh release create $env:GITHUB_REF_NAME "build/Simple-PDF-Editor-v$v.zip" --draft --title "Simple PDF Editor v$v" --notes $notlar
