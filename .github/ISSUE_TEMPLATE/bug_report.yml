@@ -1,0 +1,55 @@
+name: "Bug report / Hata bildir"
+description: "Something does not work as expected. / Bir şey beklendiği gibi çalışmıyor."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting! Please do **not** attach confidential PDFs: this page is public.
+        🇹🇷 Bildirdiğiniz için teşekkürler! Bu sayfa herkese açık: lütfen gizli bilgi içeren PDF **eklemeyin**.
+  - type: input
+    id: version
+    attributes:
+      label: "Version / Sürüm"
+      description: "Shown at the bottom left of the window (e.g. v4.1). / Pencerenin sol altında yazar (ör. v4.1)."
+      placeholder: "v4.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: "Windows"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "Other / Diğer"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? / Ne oldu?"
+      description: "What did you do, what did you expect, what happened instead? / Ne yaptınız, ne bekliyordunuz, ne oldu?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / Nasıl tekrarlanır?"
+      placeholder: |
+        1. Open a PDF / Bir PDF açın
+        2. Click "Edit Text" / "Yazıyı Değiştir"e tıklayın
+        3. ...
+  - type: textarea
+    id: log
+    attributes:
+      label: "Error log / Hata kaydı"
+      description: |
+        Click "Error log" at the bottom of the window and paste the last entry here. It does not contain the PDF's content.
+        🇹🇷 Pencerenin altındaki "Hata kaydı"na tıklayıp son kaydı buraya yapıştırın. PDF'in içeriği kayıtta yer almaz.
+      render: text
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: "Screenshot (optional) / Ekran görüntüsü (isteğe bağlı)"
+      description: "You can drag an image here. / Resmi buraya sürükleyebilirsiniz."

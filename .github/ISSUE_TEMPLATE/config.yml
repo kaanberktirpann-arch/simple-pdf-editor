@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Download the latest version / En son sürümü indir"
+    url: https://github.com/kaanberktirpann-arch/simple-pdf-editor/releases/latest
+    about: "Before reporting, please check that you have the latest version. / Bildirmeden önce en son sürümü kullandığınıza bakın."

@@ -264,6 +264,9 @@ screenshot and the `hata.log` file (click "Error log" at the bottom of the windo
 Mümkünse ekran görüntüsü ve `hata.log` dosyasını ekleyin (pencerenin altındaki "Hata kaydı"
 yazısına tıklayınca açılır).
 
+Want to change the code? See [CONTRIBUTING.md](CONTRIBUTING.md).<br>
+🇹🇷 Kodu değiştirmek isterseniz: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License / Lisans
 
 [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).

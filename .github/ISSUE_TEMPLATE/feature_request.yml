@@ -1,0 +1,15 @@
+name: "Suggestion / Öneri"
+description: "An idea for a new feature or an improvement. / Yeni bir özellik ya da iyileştirme fikri."
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: "What do you need? / Neye ihtiyacınız var?"
+      description: "Describe what you are trying to do with your PDF. / PDF'inizle ne yapmaya çalıştığınızı anlatın."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "How could it work? (optional) / Nasıl çalışabilir? (isteğe bağlı)"
