@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.2"
+VERSION = "4.3"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -1480,6 +1480,48 @@ def guvenli_kaydet(doc, hedef):
 
 
 # ----------------------------------------------------------------------
+#  Belge bilgileri (yazar, başlık, oluşturan program…; v4.3)
+# ----------------------------------------------------------------------
+BELGE_BILGI_ALANLARI = [("title", "Başlık"), ("author", "Yazar"), ("subject", "Konu"),
+                        ("keywords", "Anahtar sözcükler"), ("creator", "Oluşturan program"),
+                        ("producer", "PDF'e çeviren"), ("creationDate", "Oluşturulma tarihi"),
+                        ("modDate", "Değiştirilme tarihi")]
+
+
+def pdf_tarihi(deger):
+    """PDF tarih yazısı (D:20261217120000+03'00') → 17.12.2026 12:00 (okunamazsa olduğu gibi)."""
+    m = re.match(r"D?:?(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?", deger or "")
+    if not m:
+        return deger
+    y, ay, g, s, dk = m.groups()
+    try:
+        yazi = bugun_yazisi(datetime.date(int(y), int(ay), int(g)))     # dile göre (v4.1 kararı)
+    except (TypeError, ValueError):                 # eksik ya da geçersiz tarih (ör. 31 Şubat)
+        yazi = ".".join(p for p in (g, ay) if p) + ("." if g or ay else "") + y
+    return yazi + (f" {s}:{dk or '00'}" if s else "")
+
+
+def belge_bilgileri(doc):
+    """Dolu belge bilgileri [(anahtar, değer)] ve XMP (gizli ek bilgi bölümü) var mı."""
+    m = doc.metadata or {}
+    dolu = [(k, (m.get(k) or "").strip()) for k, _ in BELGE_BILGI_ALANLARI]
+    try:
+        xmp = bool(doc.get_xml_metadata().strip())
+    except Exception:
+        xmp = False
+    return [(k, d) for k, d in dolu if d], xmp
+
+
+def belge_bilgilerini_temizle(doc):
+    """Yazar, başlık, program adı, tarihler ve XMP bölümü silinir."""
+    doc.set_metadata({})
+    try:
+        doc.del_xml_metadata()
+    except Exception:
+        pass
+
+
+# ----------------------------------------------------------------------
 #  PDF formu doldurma (PDF'in kendi doldurulabilir kutuları)
 # ----------------------------------------------------------------------
 FORM_YAZI = (pymupdf.PDF_WIDGET_TYPE_TEXT, pymupdf.PDF_WIDGET_TYPE_COMBOBOX,
@@ -2198,6 +2240,66 @@ SAYFA_NO_BICIMLERI = [("1", "{n}"), ("Sayfa 1 / 12", "Sayfa {n} / {t}"), ("1 / 1
 SAYFA_NO_KONUMLARI = [("Alt orta", "alt_orta"), ("Alt sağ", "alt_sag"), ("Üst sağ", "ust_sag")]
 
 
+class BilgiPenceresi:
+    """Belge bilgilerini gösterir; "Hepsini temizle" seçilirse bekle() True döner (v4.3)."""
+
+    def __init__(self, ana, bilgiler, xmp):
+        self.sonuc = False
+        w = self.w = tk.Toplevel(ana)
+        w.title(_t("Belge Bilgileri"))
+        w.configure(bg=BG)
+        w.resizable(False, False)
+        w.transient(ana)
+        ic = tk.Frame(w, bg=BG, padx=18, pady=14)
+        ic.pack(fill="both")
+        tk.Label(ic, text=_t("PDF'in içinde saklanan, sayfada görünmeyen bilgiler:"),
+                 font=(F, 9, "bold"), bg=BG, fg=YAZI).pack(anchor="w")
+        tablo = tk.Frame(ic, bg=BG)
+        tablo.pack(anchor="w", fill="x", pady=(6, 0))
+        adlar = dict(BELGE_BILGI_ALANLARI)
+        if not bilgiler and not xmp:
+            tk.Label(tablo, text=_t("Bu PDF'te saklanan belge bilgisi yok."), font=(F, 9), bg=BG,
+                     fg=SOLUK).grid(row=0, column=0, sticky="w")
+        for i, (k, d) in enumerate(bilgiler):
+            if k in ("creationDate", "modDate"):
+                d = pdf_tarihi(d)
+            tk.Label(tablo, text=_t(adlar[k]) + ":", font=(F, 9), bg=BG, fg=SOLUK).grid(
+                row=i, column=0, sticky="nw", padx=(0, 10), pady=1)
+            tk.Label(tablo, text=d[:200], font=(F, 9), bg=BG, fg=YAZI, wraplength=360,
+                     justify="left").grid(row=i, column=1, sticky="w", pady=1)
+        if xmp:
+            tk.Label(ic, text=_t("Ayrıca ek bir bilgi bölümü (XMP) var; içinde yazar ve program "
+                                 "adları da olabilir."), font=(F, 8), bg=BG, fg=SOLUK,
+                     wraplength=420, justify="left").pack(anchor="w", pady=(6, 0))
+        if bilgiler or xmp:
+            tk.Label(ic, text=_t("Temizlerseniz bunların hepsi silinir; sayfaların görünüşü "
+                                 "değişmez. Kaydedince PDF'e yazılır, Geri Al ile geri alınabilir."),
+                     font=(F, 8), bg=BG, fg=SOLUK, wraplength=420, justify="left").pack(
+                         anchor="w", pady=(8, 0))
+        d = tk.Frame(ic, bg=BG)
+        d.pack(fill="x", pady=(12, 0))
+        tk.Button(d, text=_t("Kapat"), font=(F, 9), relief="solid", bd=1, bg=BG, padx=12,
+                  command=w.destroy).pack(side="right")
+        if bilgiler or xmp:
+            tk.Button(d, text=_t("🧹  Hepsini temizle"), font=(F, 9, "bold"), bg=YAZI, fg="white",
+                      relief="flat", bd=0, padx=16, pady=4, command=self._temizle).pack(
+                          side="right", padx=(0, 8))
+        w.bind("<Escape>", lambda e: w.destroy())
+        w.update_idletasks()
+        x = ana.winfo_rootx() + (ana.winfo_width() - w.winfo_width()) // 2
+        y = ana.winfo_rooty() + (ana.winfo_height() - w.winfo_height()) // 3
+        w.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        w.grab_set()
+
+    def _temizle(self):
+        self.sonuc = True
+        self.w.destroy()
+
+    def bekle(self):
+        self.w.wait_window()
+        return self.sonuc
+
+
 class SayfaNoPenceresi:
     """Sayfa numarası seçenekleri: biçim, konum, başlangıç, ilk sayfa, büyüklük."""
 
@@ -2696,6 +2798,9 @@ class Uygulama:
         om.add_command(label=_t("📝  Formu doldur…"), command=self.form_doldur)
         om.add_command(label=_t("🔢  Sayfa numarası ekle…"), command=self.sayfa_no_sor)
         om.add_command(label=_t("🖼  Resim olarak kaydet (JPG)…"), command=self.secimi_resim_kaydet)
+        om.add_separator()
+        om.add_command(label=_t("ℹ  Belge bilgileri (yazar, program…)…"),
+                       command=self.belge_bilgileri_goster)
         self.ozel_dugme.configure(menu=om)
         self.dugme_ara = self._dugme(arac, _t("🔍  Ara"), self.ara_ac)
         self._ayrac(arac)
@@ -5170,6 +5275,25 @@ class Uygulama:
             if w.field_type in FORM_TURLERI and nokta in w.rect:
                 return w.xref
         return None
+
+    def belge_bilgileri_goster(self):
+        """Yazar, başlık, program adı gibi gizli bilgileri gösterir, istenirse temizler (v4.3)."""
+        if self.doc is None or self._suruklemede():
+            return
+        self._kirp_kapat()
+        bilgiler, xmp = belge_bilgileri(self.doc)
+        if not BilgiPenceresi(self.root, bilgiler, xmp).bekle():
+            return
+        self.kayit_noktasi()
+        try:
+            belge_bilgilerini_temizle(self.doc)
+        except Exception as e:
+            self._geri_yukle(self.gecmis.pop())
+            self.hata("Belge bilgileri temizlenirken")
+            hata_kutusu(self.root, _t("Temizlenemedi"), _t('Belge bilgileri temizlenemedi.\n{0}').format(_sade_mesaj(e)))
+            return
+        self._degisti(sadece_sayfa=True)
+        self.ipucu_yaz(_t("✔  Belge bilgileri temizlendi. Kaydedince PDF'e yazılır; vazgeçerseniz Geri Al (Ctrl+Z)."), "tamam")
 
     def sayfa_no_sor(self):
         if self.doc is None or self._suruklemede():

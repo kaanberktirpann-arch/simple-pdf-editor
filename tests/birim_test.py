@@ -83,6 +83,47 @@ kontrol("Arama: 5 sayfada bulundu", [x[0] for x in L] == [3, 13, 23, 33, 43], st
 kontrol("Arama: olmayan yazı bulunmadı", P.belgede_ara(d2, "yok böyle", [], {}) == [])
 kontrol("Arama: 'HATTI' → 'hattı'", len(P.belgede_ara(d2, "HATTI", [], {})) == 5)
 
+# ---- belge bilgileri (v4.3)
+P.DIL = "tr"
+kontrol("PDF tarihi okunur (TR)", P.pdf_tarihi("D:20261217093000+03'00'") == "17.12.2026 09:30",
+        P.pdf_tarihi("D:20261217093000+03'00'"))
+P.DIL = "en"
+kontrol("PDF tarihi okunur (EN)", P.pdf_tarihi("D:20261217093000+03'00'") == "17 Dec 2026 09:30",
+        P.pdf_tarihi("D:20261217093000+03'00'"))
+P.DIL = "tr"
+kontrol("Bozuk PDF tarihi olduğu gibi kalır", P.pdf_tarihi("dün") == "dün")
+kontrol("Geçersiz PDF tarihi (31 Şubat) hata vermez", P.pdf_tarihi("D:20260231") == "31.02.2026",
+        P.pdf_tarihi("D:20260231"))
+kontrol("Sadece yıl", P.pdf_tarihi("D:2026") == "2026", P.pdf_tarihi("D:2026"))
+d3 = pymupdf.open(); d3.new_page()
+d3.set_metadata({"author": "Ali Veli", "title": "Gizli teklif", "creator": "Word",
+                 "creationDate": "D:20250101120000+03'00'"})
+d3.set_xml_metadata("<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF "
+                    "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description "
+                    "xmlns:dc='http://purl.org/dc/elements/1.1/'><dc:creator>Ali Veli</dc:creator>"
+                    "</rdf:Description></rdf:RDF></x:xmpmeta>")
+bilgi_pdf = os.path.join(T, "bilgili.pdf")
+d3.save(bilgi_pdf); d3.close()
+b, x = P.belge_bilgileri(pymupdf.open(bilgi_pdf))
+kontrol("Belge bilgileri okundu (yazar, başlık, program, tarih + XMP)",
+        dict(b).get("author") == "Ali Veli" and len(b) == 4 and x, str(b))
+
+# ---- program: Hakkında + belge bilgileri penceresi
+goren = []
+P.messagebox.showinfo = lambda b, m, **k: goren.append((b, m))
+P.BilgiPenceresi.bekle = lambda self: (self.w.destroy(), True)[1]       # "Hepsini temizle"
+u = P.Uygulama([]); u.root.geometry(KONUM); u.root.update()
+u.ac(bilgi_pdf, sormadan=True); u.root.update()
+u.belge_bilgileri_goster(); u.root.update()
+kontrol("Temizlendi ve değişiklik sayıldı", P.belge_bilgileri(u.doc) == ([], False) and u.degisti)
+cikti = os.path.join(T, "temiz.pdf")
+u._dosyaya_yaz(P.nesneli_kopya(u.doc, u.nesneler), cikti)
+ham = open(cikti, "rb").read()
+kontrol("Kaydedilen dosyada yazar adı hiç geçmiyor", b"Ali Veli" not in ham and b"Gizli" not in ham)
+u.geri_al(); u.root.update()
+kontrol("Geri Al bilgileri geri getirdi", dict(P.belge_bilgileri(u.doc)[0]).get("author") == "Ali Veli")
+u.root.destroy()
+
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)
 goren = []
 P.messagebox.showinfo = lambda b, m, **k: goren.append((b, m))

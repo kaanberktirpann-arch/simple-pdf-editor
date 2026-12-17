@@ -2,6 +2,12 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.3 – 17.12.2026
+- Yeni: Özel Araçlar → "ℹ Belge bilgileri (yazar, program…)". PDF'in içinde saklanan,
+  sayfada görünmeyen bilgileri gösterir: başlık, yazar, konu, anahtar sözcükler, oluşturan
+  program, PDF'e çeviren, oluşturulma/değiştirilme tarihi ve XMP bölümü. "Hepsini temizle"
+  ile hepsi silinir (sayfalar değişmez); kaydedince PDF'e yazılır, Geri Al ile geri alınır.
+- v4.2'nin yedeği "Eski sürümler" klasöründe.
 ## v4.2 – 17.12.2026
 - Kod temizliği: hiçbir yerden çağrılmayan 4 eski işlev silindi (yazi_yaz,
   yazi_degistir_parca, yazi_degistir_kutu, resim_ekle; eskiden sadece testler
