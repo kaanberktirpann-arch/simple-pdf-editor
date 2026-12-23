@@ -209,6 +209,42 @@ kontrol("Karartılan yer siyah", siyah_kutu)
 kk.close()
 u.root.destroy()
 
+# ---- Küçülterek kaydet (v4.7)
+import io as _io
+from PIL import Image as _Im
+_gri = _Im.effect_noise((1240, 1754), 40).convert("RGB")          # ~150 dpi "tarama" yerine 300 dpi
+_gri = _gri.resize((2480, 3508))
+_b = _io.BytesIO(); _gri.save(_b, "JPEG", quality=95)
+_imza = _Im.new("RGBA", (600, 250), (0, 0, 0, 0))
+from PIL import ImageDraw as _Dr
+_Dr.Draw(_imza).line([(10, 200), (590, 20)], fill=(10, 30, 140, 255), width=8)
+_bi = _io.BytesIO(); _imza.save(_bi, "PNG")
+dz = pymupdf.open()
+pz = dz.new_page(); pz.insert_image(pz.rect, stream=_b.getvalue())
+pz = dz.new_page(); pz.insert_text((72, 72), "Kucultme deneme yazisi", fontsize=14)
+pz.insert_image(pymupdf.Rect(300, 600, 540, 700), stream=_bi.getvalue())
+buyuk = os.path.join(T, "buyuk.pdf"); dz.save(buyuk, garbage=3, deflate=True); dz.close()
+u = P.Uygulama([]); u.root.geometry(KONUM); u.root.update()
+u.ac(buyuk, sormadan=True); u.root.update()
+P.KucultPenceresi.bekle = lambda self: (self.w.destroy(), "hafif")[1]
+kucuk = os.path.join(T, "kucuk.pdf")
+u.farkli_kaydet_sor = lambda **k: kucuk
+ilk = u.doc.tobytes()
+u.kucultup_kaydet(); u.root.update()
+kz = pymupdf.open(kucuk)
+kontrol("Küçültülmüş dosya en az yarı yarıya küçük",
+        os.path.getsize(kucuk) < os.path.getsize(buyuk) / 2,
+        f"{os.path.getsize(buyuk)} → {os.path.getsize(kucuk)}")
+imz = [x for x in kz[1].get_images(full=True)]
+kontrol("Sayfalar, yazı ve imzanın saydamlığı yerinde",
+        len(kz) == 2 and "Kucultme deneme" in kz[1].get_text() and imz and imz[0][1] != 0,
+        str(imz))
+kontrol("Açık belge değişmedi, ipucunda boyutlar yazıyor",
+        u.doc[0].get_images(full=True)[0][2] == 2480 and len(u.doc.tobytes()) == len(ilk)
+        and "→" in u.ipucu.cget("text"), u.ipucu.cget("text"))
+kz.close()
+u.root.destroy()
+
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)
 goren = []
 P.messagebox.showinfo = lambda b, m, **k: goren.append((b, m))

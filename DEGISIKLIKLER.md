@@ -2,6 +2,13 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.7 – 17.12.2026
+- Yeni: Özel Araçlar → "🗜 Küçülterek kaydet". "Hafif" (görünüş neredeyse aynı) ya da
+  "Güçlü" (daha küçük, fotoğraflar biraz bulanıklaşabilir) seçilir. Büyük resimler yeniden
+  sıkıştırılır; siyah-beyaz taramalar ve saydam imza/kaşe resimleri bozulmaz. Açık belge
+  değişmez. Kaydedince eski ve yeni boyut gösterilir (örnek taranmış sayfada 4,9 MB → 0,8 MB).
+- Son seçilen küçültme derecesi hatırlanır.
+- v4.6'nın yedeği "Eski sürümler" klasöründe.
 ## v4.6 – 17.12.2026
 - Yeni: "⌫ Alanı Sil" açıkken ipucu şeridinde iki seçenek: "Beyaz ile kapat" (eskisi gibi)
   ve "Siyah ile karart". Karartmada kutu siyah olur; ortası kutunun içinde kalan harfler

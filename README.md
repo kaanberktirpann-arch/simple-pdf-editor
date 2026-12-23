@@ -125,6 +125,8 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
 - **Save pages as JPG images.** 🇹🇷 Sayfaları JPG resmi olarak kaydetme.
 - **Open password-protected PDFs, and save with a password** (AES-256).<br>
   🇹🇷 Şifreli PDF'leri açma ve şifreyle kaydetme (AES-256).
+- **Save smaller:** recompresses images (light or strong) for e-mail and archiving.<br>
+  🇹🇷 **Küçülterek kaydet:** resimleri yeniden sıkıştırır (hafif ya da güçlü); e-posta ve arşiv için.
 - **Document properties:** see and clear the hidden author, title and program names.<br>
   🇹🇷 **Belge bilgileri:** gizli yazar, başlık ve program adlarını görme ve temizleme.
 - **Undo / Redo** (Ctrl+Z / Ctrl+Y) for every step. 🇹🇷 Geri al / İleri al her adımda çalışır.

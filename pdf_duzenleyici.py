@@ -31,7 +31,7 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.6"
+VERSION = "4.7"
 SURUM_TARIHI = "17.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
@@ -1529,11 +1529,21 @@ def unicode_duzelt(doc):
                 doc.update_stream(tx, yeni.encode("latin-1"))
 
 
-def guvenli_kaydet(doc, hedef, sifre=None):
+# PDF küçültme (v4.7): (bu dpi'ın üstündeki resimler, hedef dpi, JPEG kalitesi).
+# MuPDF resmi sadece tam katlarla küçültür: 300 dpi → 149 hedefle yarıya iner.
+KUCULTME = {"hafif": (225, 149, 75), "guclu": (160, 110, 60)}
+
+
+def guvenli_kaydet(doc, hedef, sifre=None, kucult=None):
     """Belgeyi önce geçici dosyaya yazar, sonra hedefin yerine koyar.
     Yazı tipleri sadece kullanılan harflerle küçültülür. sifre verilirse PDF AES-256 ile
-    şifrelenir (açmak için bu şifre gerekir; v4.4)."""
+    şifrelenir (açmak için bu şifre gerekir; v4.4). kucult: KUCULTME anahtarı; resimler
+    yeniden sıkıştırılır (siyah-beyaz resimlere dokunulmaz; v4.7)."""
     kopya = pymupdf.open("pdf", doc.tobytes())
+    if kucult:
+        esik, hedef_dpi, kalite = KUCULTME[kucult]
+        kopya.rewrite_images(dpi_threshold=esik, dpi_target=hedef_dpi, quality=kalite,
+                             bitonal=False)
     try:
         kopya.subset_fonts()
     except Exception:
@@ -1547,6 +1557,9 @@ def guvenli_kaydet(doc, hedef, sifre=None):
         if sifre:
             kopya.save(gecici, garbage=3, deflate=True, encryption=pymupdf.PDF_ENCRYPT_AES_256,
                        user_pw=sifre, owner_pw=sifre)
+        elif kucult:
+            kopya.save(gecici, garbage=4, deflate=True, deflate_images=True,
+                       deflate_fonts=True, use_objstms=1)
         else:
             kopya.save(gecici, garbage=3, deflate=True)
         kopya.close()
@@ -2458,6 +2471,59 @@ class FiligranPenceresi:
         return self.sonuc
 
 
+class KucultPenceresi:
+    """Küçültme derecesini sorar. bekle(): "hafif" / "guclu" ya da None. v4.7"""
+
+    def __init__(self, ana, onceki):
+        self.sonuc = None
+        w = self.w = tk.Toplevel(ana)
+        w.title(_t("Küçülterek Kaydet"))
+        w.configure(bg=BG)
+        w.resizable(False, False)
+        w.transient(ana)
+        ic = tk.Frame(w, bg=BG, padx=18, pady=14)
+        ic.pack(fill="both")
+        tk.Label(ic, text=_t("Ne kadar küçültülsün?"), font=(F, 9, "bold"), bg=BG,
+                 fg=YAZI).pack(anchor="w")
+        self.derece = tk.StringVar(value=onceki if onceki in KUCULTME else "hafif")
+        for kod, ad, aciklama in (
+                ("hafif", "Hafif", "Görünüş neredeyse aynı kalır. E-posta ve arşiv için."),
+                ("guclu", "Güçlü", "Daha küçük olur; fotoğraf ve taranmış sayfalar biraz "
+                                   "bulanıklaşabilir.")):
+            tk.Radiobutton(ic, text=_t(ad), variable=self.derece, value=kod, font=(F, 9, "bold"),
+                           bg=BG, activebackground=BG).pack(anchor="w", pady=(8, 0))
+            tk.Label(ic, text=_t(aciklama), font=(F, 8), bg=BG, fg=SOLUK, wraplength=340,
+                     justify="left").pack(anchor="w", padx=(22, 0))
+        tk.Label(ic, text=_t("Küçülen kısım çoğunlukla resimlerdir (taranmış sayfa, fotoğraf, "
+                             "logo). Yazılar, siyah-beyaz taramalar ve imza/kaşe resimleri "
+                             "bozulmaz. Açık olan belge değişmez; küçültülmüş kopya ayrı "
+                             "kaydedilir."),
+                 font=(F, 8), bg=BG, fg=SOLUK, wraplength=360, justify="left").pack(
+                     anchor="w", pady=(12, 0))
+        d = tk.Frame(ic, bg=BG)
+        d.pack(fill="x", pady=(12, 0))
+        tk.Button(d, text=_t("Vazgeç"), font=(F, 9), relief="solid", bd=1, bg=BG, padx=12,
+                  command=w.destroy).pack(side="right")
+        tk.Button(d, text=_t("Devam (yer seç)…"), font=(F, 9, "bold"), bg=YAZI, fg="white",
+                  relief="flat", bd=0, padx=16, pady=4, command=self._tamam).pack(
+                      side="right", padx=(0, 8))
+        w.bind("<Escape>", lambda e: w.destroy())
+        w.bind("<Return>", lambda e: self._tamam())
+        w.update_idletasks()
+        x = ana.winfo_rootx() + (ana.winfo_width() - w.winfo_width()) // 2
+        y = ana.winfo_rooty() + (ana.winfo_height() - w.winfo_height()) // 3
+        w.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        w.grab_set()
+
+    def _tamam(self):
+        self.sonuc = self.derece.get()
+        self.w.destroy()
+
+    def bekle(self):
+        self.w.wait_window()
+        return self.sonuc
+
+
 class SifrePenceresi:
     """Kaydedilecek PDF'in şifresini iki kez sorar. bekle(): şifre ya da None (vazgeç). v4.4"""
 
@@ -3028,6 +3094,7 @@ class Uygulama:
         om.add_command(label=_t("💧  Filigran ekle…"), command=self.filigran_sor)
         om.add_command(label=_t("🖼  Resim olarak kaydet (JPG)…"), command=self.secimi_resim_kaydet)
         om.add_separator()
+        om.add_command(label=_t("🗜  Küçülterek kaydet…"), command=self.kucultup_kaydet)
         om.add_command(label=_t("🔒  Şifreyle kaydet…"), command=self.sifreyle_kaydet)
         om.add_command(label=_t("ℹ  Belge bilgileri (yazar, program…)…"),
                        command=self.belge_bilgileri_goster)
@@ -3687,6 +3754,43 @@ class Uygulama:
             self._durum_guncelle()
             self._kaydedildi_goster(hedef)
 
+    def kucultup_kaydet(self):
+        """Resimleri yeniden sıkıştırarak küçük bir kopya kaydeder (v4.7)."""
+        if self.doc is None or self._suruklemede():
+            return
+        if self._kirpma is not None:
+            self.kirp_uygula()
+        derece = KucultPenceresi(self.root, ayar_oku("kucultme")).bekle()
+        if not derece:
+            return
+        ayar_yaz("kucultme", derece)
+        hedef = self.farkli_kaydet_sor(ek="küçültülmüş", baslik="Küçülterek Kaydet")
+        if not hedef:
+            return
+        self.ipucu_yaz(_t("🗜  Küçültülüyor…"))
+        self.root.configure(cursor="watch")
+        self.root.update_idletasks()
+        try:
+            kopya = nesneli_kopya(self.doc, self.nesneler)
+            once = len(kopya.tobytes(garbage=3, deflate=True))    # normal Kaydet'in boyu
+            tamam = self._dosyaya_yaz(kopya, hedef, kucult=derece)
+            kopya.close()
+        finally:
+            self.root.configure(cursor="")
+        if not tamam:
+            self._mod_ipucu()
+            return
+        self.kayitli_no = self.durum_no
+        self._durum_guncelle()
+        sonra = os.path.getsize(hedef)
+        if sonra >= once * 0.95:
+            yazi = _t("✔  Kaydedildi ({0}). Belgede küçültülecek büyük resim yokmuş; boyut "
+                      "neredeyse aynı kaldı.").format(boyut_yazi(sonra))
+        else:
+            yazi = _t("✔  Küçültülerek kaydedildi: {0} → {1} (%{2} daha küçük).").format(
+                boyut_yazi(once), boyut_yazi(sonra), round(100 - 100 * sonra / once))
+        self._kaydedildi_goster(hedef, yazi)
+
     def sifreyle_kaydet(self):
         """Şifre sorar, sonra PDF'i şifreli olarak kaydeder (v4.4)."""
         if self.doc is None or self._suruklemede():
@@ -3764,9 +3868,9 @@ class Uygulama:
             self.root.configure(cursor="")
         self.ipucu_yaz(_t('✔  {0} sayfa yazıcıya gönderildi. (Yapışkan not simgeleri basılmaz.)').format(len(sayfalar)), "tamam")
 
-    def _dosyaya_yaz(self, doc, hedef, sifre=None):
+    def _dosyaya_yaz(self, doc, hedef, sifre=None, kucult=None):
         try:
-            guvenli_kaydet(doc, hedef, sifre=sifre)
+            guvenli_kaydet(doc, hedef, sifre=sifre, kucult=kucult)
             return True
         except PermissionError:
             self.hata("Kaydederken", ek=f"hedef: {hedef}", tur="UYARI")
