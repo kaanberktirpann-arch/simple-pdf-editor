@@ -31,8 +31,8 @@ try:
 except Exception:          # sözlük yoksa program Türkçe çalışır
     EN = {}
 
-VERSION = "4.7"
-SURUM_TARIHI = "17.12.2026"
+VERSION = "4.8"
+SURUM_TARIHI = "23.12.2026"
 GELISTIREN = "Kaan Tırpan"
 PROGRAM = "PDF Düzenleyici"
 
@@ -1368,6 +1368,54 @@ def sayfa_ocr(page):
     digerleri = [_sayfa_ocr_yon(page, rot) for rot in (90, 270, 180)]
     en_iyi = max(digerleri, key=harf)
     return en_iyi if harf(en_iyi) > harf(duz) * 1.5 + 20 else duz
+
+
+def _ocr_yonu(page, satirlar):
+    """Tanınan yazının ilerlediği yön (0/90/180/270, döndürülmemiş sayfada). Çok kelimeli
+    satırların oyuyla bulunur; yoksa ekranda düz okunan yön."""
+    oy = collections.Counter()
+    for satir in satirlar:
+        if len(satir) < 2:
+            continue
+        a, z = satir[0][0], satir[-1][0]
+        dx = (z.x0 + z.x1 - a.x0 - a.x1) / 2
+        dy = (z.y0 + z.y1 - a.y0 - a.y1) / 2
+        if dx or dy:
+            aci = (0 if dx > 0 else 180) if abs(dx) >= abs(dy) else (270 if dy > 0 else 90)
+            oy[aci] += len(satir)
+    return oy.most_common(1)[0][0] if oy else page.rotation % 360
+
+
+def gorunmez_yazi_ekle(page, satirlar):
+    """Tanınan kelimeleri (sayfa_ocr sonucu) sayfaya, resimdeki yerlerine oturan görünmez yazı
+    olarak ekler: sayfanın görünüşü değişmez, yazı aranır ve kopyalanır (v4.8).
+    Eklenen kelime sayısını döndürür."""
+    font = yazi_tipi_sec("", False)
+    f = font_nesnesi(font)
+    ad = _font_kisa_ad(font, page)
+    aci = _ocr_yonu(page, satirlar)
+    yon = YON[aci]
+    asagi = (-yon[1], yon[0])               # harflerin altına doğru
+    yatay = aci in (0, 180)
+    sayi = 0
+    for satir in satirlar:
+        boyut = max(3, max(k.height if yatay else k.width for k, _ in satir))
+        for k, kelime in satir:
+            uz = f.text_length(kelime, fontsize=boyut)
+            en = k.width if yatay else k.height
+            if not kelime.strip() or uz <= 0 or en <= 0:
+                continue
+            # kuyruklu harf varsa kutunun altı taban çizgisinden aşağıdadır
+            kuyruk = 0.2 * boyut if any(c in "gjpqyçşğQ,;()[]" for c in kelime) else 0
+            bas = {0: k.bl, 90: k.br, 180: k.tr, 270: k.tl}[aci]
+            nokta = pymupdf.Point(bas.x - asagi[0] * kuyruk, bas.y - asagi[1] * kuyruk)
+            olcek = en / uz                 # yazı resimdeki kelimeyle aynı uzunlukta olsun
+            page.insert_text(nokta, kelime, fontsize=boyut, fontfile=font, fontname=ad,
+                             rotate=aci, render_mode=3,
+                             morph=(nokta, pymupdf.Matrix(olcek, 1) if yatay
+                                    else pymupdf.Matrix(1, olcek)))
+            sayi += 1
+    return sayi
 
 
 def _ocr_satirinda_ara(satir, desen):
@@ -3094,6 +3142,7 @@ class Uygulama:
         om.add_command(label=_t("💧  Filigran ekle…"), command=self.filigran_sor)
         om.add_command(label=_t("🖼  Resim olarak kaydet (JPG)…"), command=self.secimi_resim_kaydet)
         om.add_separator()
+        om.add_command(label=_t("🔎  Aranabilir kaydet (taranmış)…"), command=self.aranabilir_kaydet)
         om.add_command(label=_t("🗜  Küçülterek kaydet…"), command=self.kucultup_kaydet)
         om.add_command(label=_t("🔒  Şifreyle kaydet…"), command=self.sifreyle_kaydet)
         om.add_command(label=_t("ℹ  Belge bilgileri (yazar, program…)…"),
@@ -3753,6 +3802,53 @@ class Uygulama:
             self.kayitli_no = self.durum_no
             self._durum_guncelle()
             self._kaydedildi_goster(hedef)
+
+    def aranabilir_kaydet(self):
+        """Taranmış sayfaların yazısını tanıyıp görünmez yazı olarak ekler ve ayrı bir kopya
+        kaydeder: kopya her programda aranır, yazısı kopyalanır. Açık belge değişmez (v4.8)."""
+        if self.doc is None or self._suruklemede():
+            return
+        if self._kirpma is not None:
+            self.kirp_uygula()
+        baslik = _t("Aranabilir Kaydet")
+        taranan = [i for i, p in enumerate(self.doc) if taranmis_mi(p)]
+        if not taranan:
+            messagebox.showinfo(baslik, _t("Bu PDF'te taranmış sayfa yok; yazısı zaten "
+                                           "aranabiliyor. Normal Kaydet yeterli."),
+                                parent=self.root)
+            return
+        if not ocr_var_mi():
+            hata_kutusu(self.root, baslik, _t("Bu bilgisayarda Windows yazı tanıma bulunamadı: "
+                                              "sayfalar aranabilir yapılamaz."), kayit_var=False)
+            return
+        hedef = self.farkli_kaydet_sor(ek="aranabilir", baslik="Aranabilir Kaydet")
+        if not hedef:
+            return
+        kopya = None
+        try:
+            taninan = self._sayfalari_tani(taranan, self.ipucu_yaz)
+            kopya = nesneli_kopya(self.doc, self.nesneler)
+            sayfa = sum(1 for i, st in taninan.items() if gorunmez_yazi_ekle(kopya[i], st))
+            if not sayfa:
+                self.ipucu_yaz(_t("Taranmış sayfalarda okunabilen yazı bulunamadı; dosya "
+                                  "kaydedilmedi."), "uyari")
+                return
+            tamam = self._dosyaya_yaz(kopya, hedef)
+        except Exception as e:
+            self.hata("Aranabilir kaydederken")
+            self._mod_ipucu()
+            hata_kutusu(self.root, _t("Kaydedilemedi"), _t('Kaydedilemedi.\n{0}').format(_sade_mesaj(e)))
+            return
+        finally:
+            if kopya is not None:
+                kopya.close()
+        if not tamam:
+            self._mod_ipucu()
+            return
+        self.kayitli_no = self.durum_no
+        self._durum_guncelle()
+        self._kaydedildi_goster(hedef, _t("✔  Aranabilir kaydedildi: {0} taranmış sayfanın yazısı "
+                                          "eklendi. Yazı tanıma bazı harflerde yanılabilir.").format(sayfa))
 
     def kucultup_kaydet(self):
         """Resimleri yeniden sıkıştırarak küçük bir kopya kaydeder (v4.7)."""
@@ -6066,8 +6162,23 @@ class Uygulama:
                 self._ara.yaz(_t("Bu PDF'te seçilebilir yazı yok (taranmış) ve bu bilgisayarda "
                               "Windows yazı tanıma bulunamadı: arama yapılamaz."), "uyari")
                 return None
+        self._ara.p.configure(cursor="watch")
+        try:
+            sonuc = self._sayfalari_tani(taranan, self._ara.yaz)
+        except Exception as e:
+            self.hata("Yazı tanırken", tur="UYARI")
+            self._ara.yaz(_t('Taranmış sayfalarda yazı tanınamadı: {0}').format(_sade_mesaj(e)), "uyari")
+            return None
+        finally:
+            self._ara.p.configure(cursor="")
+        self._ocr_son = (anahtar, sonuc)
+        return sonuc
+
+    def _sayfalari_tani(self, sayfalar, yaz):
+        """{sayfa no: tanınan satırlar}. Daha önce tanınmış sayfalar önbellekten gelir;
+        ilerleme yaz(metin) ile bildirilir. Tanıma hatası çağırana gider."""
         sonuc, kalan = {}, []
-        for i in taranan:
+        for i in sayfalar:
             k = ocr_anahtari(self.doc[i])
             if k in self._ocr_onbellek:
                 sonuc[i] = self._ocr_onbellek[k]
@@ -6075,21 +6186,13 @@ class Uygulama:
                 kalan.append((i, k))
         if kalan:
             self.root.configure(cursor="watch")
-            self._ara.p.configure(cursor="watch")
             try:
                 for no, (i, k) in enumerate(kalan):
-                    self._ara.yaz(_t('Taranmış sayfalardaki yazı tanınıyor: {0} / {1}  (bir kez yapılır)…').format(no + 1, len(kalan)))
+                    yaz(_t('Taranmış sayfalardaki yazı tanınıyor: {0} / {1}  (bir kez yapılır)…').format(no + 1, len(kalan)))
                     self.root.update_idletasks()
-                    self._ara.p.update_idletasks()
                     sonuc[i] = self._ocr_onbellek[k] = sayfa_ocr(self.doc[i])
-            except Exception as e:
-                self.hata("Yazı tanırken", tur="UYARI")
-                self._ara.yaz(_t('Taranmış sayfalarda yazı tanınamadı: {0}').format(_sade_mesaj(e)), "uyari")
-                return None
             finally:
                 self.root.configure(cursor="")
-                self._ara.p.configure(cursor="")
-        self._ocr_son = (anahtar, sonuc)
         return sonuc
 
     def ara_git(self, yon):

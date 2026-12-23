@@ -245,6 +245,60 @@ kontrol("Açık belge değişmedi, ipucunda boyutlar yazıyor",
 kz.close()
 u.root.destroy()
 
+# ---- Aranabilir kaydet (v4.8): düz, ekranda döndürülmüş, yan taranmış ve hafif eğik sayfa
+if P.ocr_var_mi():
+    ya = pymupdf.open(); sa = ya.new_page()
+    sa.insert_font(fontname="ar", fontfile="C:/Windows/Fonts/arial.ttf")
+    for k in range(12):
+        sa.insert_text((72, 100 + k * 40), f"Satin alma sözleşmesi madde {k + 1} toplam tutar",
+                       fontname="ar", fontsize=13)
+    asil = [w for w in sa.get_text("words") if w[4] == "sözleşmesi"]
+    pa = sa.get_pixmap(dpi=200)
+    da = pymupdf.open()
+    for tur in ("duz", "sayfa90", "yan", "egik"):
+        en, boy = (842, 595) if tur == "yan" else (595, 842)
+        q = da.new_page(width=en, height=boy)
+        if tur == "egik":
+            im = _Im.open(_io.BytesIO(pa.tobytes("png"))).rotate(1.5, fillcolor="white")
+            bb = _io.BytesIO(); im.save(bb, "PNG")
+            q.insert_image(q.rect, stream=bb.getvalue())
+        else:
+            q.insert_image(q.rect, pixmap=pa, rotate=90 if tur == "yan" else 0)
+        if tur == "sayfa90":
+            q.set_rotation(90)
+    tara = os.path.join(T, "taranmis.pdf"); da.save(tara); da.close()
+    u = P.Uygulama([]); u.root.geometry(KONUM); u.root.update()
+    u.ac(tara, sormadan=True); u.root.update()
+    aran = os.path.join(T, "aranabilir.pdf")
+    u.farkli_kaydet_sor = lambda **k: aran
+    u.aranabilir_kaydet(); u.root.update()
+    ka = pymupdf.open(aran)
+    for i, tur in enumerate(("düz", "sayfa 90° döndürülmüş", "yan taranmış", "hafif eğik")):
+        say = len(P.belgede_ara(ka, "sözleşmesi", [], {}) and
+                  [h for h in P.belgede_ara(ka, "sözleşmesi", [], {}) if h[0] == i])
+        kontrol(f"Aranabilir: {tur} sayfada yazı bulundu", say >= 11, f"{say}/12")
+    bul = [h[1] for h in P.belgede_ara(ka, "sözleşmesi", [], {}) if h[0] == 0]
+    kontrol("Aranabilir: yazı resimdeki yerinde", len(bul) == len(asil) and all(
+        abs(b.x0 - a[0]) < 4 and abs(b.x1 - a[2]) < 4 and abs((b.y0 + b.y1 - a[1] - a[3]) / 2) < 4
+        for a, b in zip(asil, bul)), str(bul[:1]) + str(asil[:1]))
+    kontrol("Aranabilir: kelimeler sırayla ve boşluklu kopyalanıyor",
+            "alma sözleşmesi madde 3 toplam tutar" in " ".join(
+                ka[0].get_text().replace("\xa0", " ").split()), repr(ka[0].get_text()[:90]))
+    kontrol("Aranabilir: sayfaların görünüşü aynı", all(
+        ka[i].get_pixmap(dpi=60).samples == u.doc[i].get_pixmap(dpi=60).samples
+        for i in range(len(ka))))
+    kontrol("Aranabilir: açık belge değişmedi", all(P.taranmis_mi(p) for p in u.doc))
+    ka.close()
+    # zaten yazılı belge: bilgi verilir, dosya yazılmaz
+    ya.save(os.path.join(T, "yazili.pdf")); os.remove(aran); goren.clear()
+    u.ac(os.path.join(T, "yazili.pdf"), sormadan=True)
+    u.aranabilir_kaydet()
+    kontrol("Aranabilir: yazılı belgede sadece bilgi verildi",
+            len(goren) == 1 and not os.path.exists(aran))
+    u.root.destroy()
+else:
+    print("ATLANDI Aranabilir kaydet (bu bilgisayarda Windows yazı tanıma yok)")
+
 # ---- Hakkında yazısı (iki dilde sürüm ve lisans)
 goren = []
 P.messagebox.showinfo = lambda b, m, **k: goren.append((b, m))

@@ -360,6 +360,14 @@ EN = {
     'Dikdörtgen': 'Rectangle',
     'Daire': 'Circle',
     'Ok': 'Arrow',
+    # Aranabilir kaydet (v4.8)
+    '🔎  Aranabilir kaydet (taranmış)…': '🔎  Save searchable (scanned)…',
+    'Aranabilir Kaydet': 'Save Searchable',
+    'aranabilir': 'searchable',
+    "Bu PDF'te taranmış sayfa yok; yazısı zaten aranabiliyor. Normal Kaydet yeterli.": 'This PDF has no scanned pages; its text can already be searched. Normal Save is enough.',
+    'Bu bilgisayarda Windows yazı tanıma bulunamadı: sayfalar aranabilir yapılamaz.': 'Windows text recognition was not found on this computer: the pages cannot be made searchable.',
+    'Taranmış sayfalarda okunabilen yazı bulunamadı; dosya kaydedilmedi.': 'No readable text was found on the scanned pages; the file was not saved.',
+    '✔  Aranabilir kaydedildi: {0} taranmış sayfanın yazısı eklendi. Yazı tanıma bazı harflerde yanılabilir.': '✔  Saved searchable: text added to {0} scanned page(s). Text recognition may get some letters wrong.',
     # Küçülterek kaydet (v4.7)
     '🗜  Küçülterek kaydet…': '🗜  Save smaller…',
     'Küçülterek Kaydet': 'Save Smaller',

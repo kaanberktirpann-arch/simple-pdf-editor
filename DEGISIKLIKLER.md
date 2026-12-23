@@ -2,6 +2,13 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.8 – 23.12.2026
+- Yeni: Özel Araçlar → "🔎 Aranabilir kaydet (taranmış)". Taranmış sayfaların yazısı
+  Windows yazı tanıma ile okunur ve kaydedilen kopyaya görünmez yazı olarak eklenir: kopya
+  Acrobat, Edge gibi her programda aranır, yazısı seçilip kopyalanır. Sayfanın görünüşü ve
+  açık belge değişmez. Döndürülmüş, yan ya da hafif eğik taranmış sayfalarda da çalışır.
+- Taranmış sayfa yoksa ya da okunabilen yazı bulunamazsa bilgi verilir, dosya yazılmaz.
+- v4.7'nin yedeği "Eski sürümler" klasöründe.
 ## v4.7 – 17.12.2026
 - Yeni: Özel Araçlar → "🗜 Küçülterek kaydet". "Hafif" (görünüş neredeyse aynı) ya da
   "Güçlü" (daha küçük, fotoğraflar biraz bulanıklaşabilir) seçilir. Büyük resimler yeniden

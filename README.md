@@ -125,6 +125,10 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
 - **Save pages as JPG images.** 🇹🇷 Sayfaları JPG resmi olarak kaydetme.
 - **Open password-protected PDFs, and save with a password** (AES-256).<br>
   🇹🇷 Şifreli PDF'leri açma ve şifreyle kaydetme (AES-256).
+- **Save searchable:** adds the recognised text of scanned pages as an invisible layer, so the
+  copy can be searched and copied from in any program (uses Windows text recognition, offline).<br>
+  🇹🇷 **Aranabilir kaydet:** taranmış sayfaların tanınan yazısını görünmez olarak ekler; kopya
+  her programda aranır, yazısı kopyalanır (Windows yazı tanıma, internetsiz).
 - **Save smaller:** recompresses images (light or strong) for e-mail and archiving.<br>
   🇹🇷 **Küçülterek kaydet:** resimleri yeniden sıkıştırır (hafif ya da güçlü); e-posta ve arşiv için.
 - **Document properties:** see and clear the hidden author, title and program names.<br>
