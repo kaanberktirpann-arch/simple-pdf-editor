@@ -6,6 +6,7 @@ param(
     [string]$Masaustu = [Environment]::GetFolderPath('Desktop'),
     [string]$SendTo = "$env:APPDATA\Microsoft\Windows\SendTo",
     [string]$Ayarlar = "$env:LOCALAPPDATA\PDF Duzenleyici",
+    [string]$Kayit = 'Software\Classes',   # HKCU altında; testler başka yer verir
     [switch]$Sormadan,          # testler için: soru sormaz
     [switch]$AyarlariSil        # -Sormadan ile: kayıtlı imza ve ayarlar da silinsin
 )
@@ -56,6 +57,27 @@ foreach ($lnk in @((Join-Path $Masaustu 'PDF Düzenleyici.lnk'), (Join-Path $Sen
         if ($s.TargetPath -like "*PDFDuzenleyici.exe") { Remove-Item $lnk -Force }
     }
 }
+# "Birlikte aç" kayıtları: sadece bu klasördeki programı gösteriyorsa silinir
+try {
+    $kok = [Microsoft.Win32.Registry]::CurrentUser
+    $k = $kok.OpenSubKey("$Kayit\Applications\PDFDuzenleyici.exe\shell\open\command")
+    $komut = if ($k) { [string]$k.GetValue(''); $k.Close() } else { '' }
+    if ($komut.StartsWith("`"$($Hedef -replace '/', '\')\", [StringComparison]::OrdinalIgnoreCase)) {
+        $kok.DeleteSubKeyTree("$Kayit\Applications\PDFDuzenleyici.exe", $false)
+        $kok.DeleteSubKeyTree("$Kayit\PDFDuzenleyici.pdf", $false)
+        $k = $kok.OpenSubKey("$Kayit\.pdf\OpenWithProgids", $true)
+        if ($k) { $k.DeleteValue('PDFDuzenleyici.pdf', $false); $k.Close() }
+        # .pdf anahtarını biz oluşturduysak boş kalır; başkasının kaydı varsa dokunulmaz
+        foreach ($ad in "$Kayit\.pdf\OpenWithProgids", "$Kayit\.pdf") {
+            $k = $kok.OpenSubKey($ad)
+            if ($k) {
+                $bos = $k.ValueCount -eq 0 -and $k.SubKeyCount -eq 0
+                $k.Close()
+                if ($bos) { $kok.DeleteSubKey($ad, $false) } else { break }
+            }
+        }
+    }
+} catch { }
 if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force -ErrorAction SilentlyContinue }
 if ($ayarSil -and (Test-Path $Ayarlar)) { Remove-Item $Ayarlar -Recurse -Force -ErrorAction SilentlyContinue }
 

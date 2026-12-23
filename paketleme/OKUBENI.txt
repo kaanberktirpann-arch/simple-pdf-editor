@@ -1,4 +1,4 @@
-﻿PDF DÜZENLEYİCİ  v4.8
+﻿PDF DÜZENLEYİCİ  v4.9
 =====================
 Geliştiren: Kaan Tırpan
 
@@ -24,6 +24,8 @@ Bilgisayarına Python veya başka bir şey kurman GEREKMEZ.
 ----------
   - "PDF Düzenleyici" simgesine çift tıkla, PDF'i açılan pencereye sürükle, ya da
   - PDF'i masaüstündeki "PDF Düzenleyici" simgesinin ÜSTÜNE sürükle-bırak, ya da
+  - PDF'e sağ tık > Birlikte aç > PDF Düzenleyici
+    (varsayılan PDF programınız değişmez), ya da
   - PDF'e sağ tık > Gönder > PDF Düzenleyici
     (Windows 11'de önce "Daha fazla seçenek göster")
 

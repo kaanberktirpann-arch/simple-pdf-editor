@@ -6,6 +6,7 @@ param(
     [string]$Hedef = "$env:LOCALAPPDATA\Programs\PDF Duzenleyici",
     [string]$Masaustu = [Environment]::GetFolderPath('Desktop'),
     [string]$SendTo = "$env:APPDATA\Microsoft\Windows\SendTo",
+    [string]$Kayit = 'Software\Classes',   # HKCU altında; testler başka yer verir
     [switch]$Sormadan          # testler için: soru sormaz, açık programı kapatır
 )
 $ErrorActionPreference = 'Stop'
@@ -58,6 +59,34 @@ try {
         $s.Save()
     }
 
+    # "Birlikte aç" listesi: sadece listeye eklenir, varsayılan PDF programı DEĞİŞMEZ.
+    # Eklenemezse kurulum yine tamamdır. (kaldir.ps1 bu kayıtları siler)
+    try {
+        $kok = [Microsoft.Win32.Registry]::CurrentUser
+        foreach ($ad in 'Applications\PDFDuzenleyici.exe', 'PDFDuzenleyici.pdf') {
+            $k = $kok.CreateSubKey("$Kayit\$ad\shell\open\command")
+            $k.SetValue('', "`"$Exe`" `"%1`""); $k.Close()
+            $k = $kok.CreateSubKey("$Kayit\$ad\shell\open")
+            $k.SetValue('FriendlyAppName', 'PDF Düzenleyici'); $k.Close()
+            $k = $kok.CreateSubKey("$Kayit\$ad\DefaultIcon")
+            $k.SetValue('', "$Exe,0"); $k.Close()
+        }
+        $k = $kok.CreateSubKey("$Kayit\Applications\PDFDuzenleyici.exe")
+        $k.SetValue('FriendlyAppName', 'PDF Düzenleyici'); $k.Close()
+        $k = $kok.CreateSubKey("$Kayit\Applications\PDFDuzenleyici.exe\SupportedTypes")
+        $k.SetValue('.pdf', ''); $k.Close()
+        $k = $kok.CreateSubKey("$Kayit\PDFDuzenleyici.pdf")
+        $k.SetValue('', 'PDF'); $k.Close()
+        $k = $kok.CreateSubKey("$Kayit\.pdf\OpenWithProgids")
+        $k.SetValue('PDFDuzenleyici.pdf', ''); $k.Close()
+        # Windows'a haber ver (yoksa liste oturum açılana kadar yenilenmeyebilir)
+        Add-Type -Namespace PDFDuz -Name Kabuk -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e, uint f, System.IntPtr a, System.IntPtr b);'
+        [PDFDuz.Kabuk]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+    } catch {
+        Write-Host (M "  ('Birlikte aç' listesine eklenemedi; program yine de çalışır.)" `
+                      "  (Could not be added to the 'Open with' list; the program still works.)") -ForegroundColor Yellow
+    }
+
     Write-Host ""
     Write-Host (M "  KURULUM TAMAM." "  SETUP COMPLETE.") -ForegroundColor Green
     Write-Host ""
@@ -66,10 +95,10 @@ try {
                   "   - Double-click the 'PDF Düzenleyici' icon on the desktop and drag a PDF into the window, or")
     Write-Host (M "   - PDF'i 'PDF Düzenleyici' simgesinin üstüne sürükle, ya da" `
                   "   - Drag a PDF onto the 'PDF Düzenleyici' icon, or")
-    Write-Host (M "   - PDF'e sağ tık > Gönder > PDF Düzenleyici" `
-                  "   - Right-click a PDF > Send to > PDF Düzenleyici")
-    Write-Host (M "     (Windows 11'de önce 'Daha fazla seçenek göster')" `
-                  "     (on Windows 11, first 'Show more options')")
+    Write-Host (M "   - PDF'e sağ tık > Birlikte aç > PDF Düzenleyici" `
+                  "   - Right-click a PDF > Open with > PDF Düzenleyici")
+    Write-Host (M "     (varsayılan PDF programınız değişmez)" `
+                  "     (your default PDF program does not change)")
     Write-Host ""
     Write-Host (M "  Programın dili sağ üstteki dil düğmesinden değiştirilir (Türkçe / English)." `
                   "  The program's language can be changed with the language button at the top right.")

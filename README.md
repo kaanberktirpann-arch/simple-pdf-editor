@@ -176,12 +176,14 @@ kodunun tamamı bu sayfadadır, isteyen inceleyebilir.
 Open a PDF in one of these ways:
 - Start the program and drag the PDF into the window, or click **"Open PDF"**.
 - Drag the PDF onto the program's desktop shortcut.
-- Right-click the PDF → **Send to** → the program (on Windows 11, first "Show more options").
+- Right-click the PDF → **Open with** → the program (your default PDF program does not change).
+- Or right-click → **Send to** → the program (on Windows 11, first "Show more options").
 
 🇹🇷 PDF'i şu yollardan biriyle açın:
 - Programı açıp PDF'i pencereye sürükleyin ya da **"PDF Aç"** düğmesine basın.
 - PDF'i masaüstündeki program simgesinin üstüne sürükleyin.
-- PDF'e sağ tıklayın → **Gönder** → program (Windows 11'de önce "Daha fazla seçenek göster").
+- PDF'e sağ tıklayın → **Birlikte aç** → program (varsayılan PDF programınız değişmez).
+- Ya da sağ tık → **Gönder** → program (Windows 11'de önce "Daha fazla seçenek göster").
 
 Pick a tool from the toolbar, then click or drag on the page. The blue bar always tells you what
 the selected tool does. Page tools are in the list on the left; zoom is at the bottom right.

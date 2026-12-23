@@ -2,6 +2,11 @@
 
 Programın sürümü pencerenin altında yazar (ör. "v1.0 · Geliştiren: Kaan Tırpan").
 
+## v4.9 – 23.12.2026
+- Kurulum programı artık "Birlikte aç" listesine ekliyor: PDF'e sağ tık > Birlikte aç >
+  PDF Düzenleyici. Varsayılan PDF programı değişmez. Kaldır.bat bu kaydı da siler.
+- Programın kendisinde değişiklik yok. v4.8'in yedeği "Eski sürümler" klasöründe.
+
 ## v4.8 – 23.12.2026
 - Yeni: Özel Araçlar → "🔎 Aranabilir kaydet (taranmış)". Taranmış sayfaların yazısı
   Windows yazı tanıma ile okunur ve kaydedilen kopyaya görünmez yazı olarak eklenir: kopya

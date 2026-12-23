@@ -80,6 +80,12 @@ jobs:
           New-Item -ItemType Directory "$k/masa", "$k/sendto", "$k/ayar" -Force | Out-Null
           powershell -NoProfile -ExecutionPolicy Bypass -File "$prog/kur.ps1" -Hedef "$k/kurulu" -Masaustu "$k/masa" -SendTo "$k/sendto" -Sormadan
           if ($LASTEXITCODE -ne 0) { throw "install failed" }
+          # "Open with" list, asked from Windows itself; the default program must not change
+          Add-Type -TypeDefinition (Get-Content tests/birlikte_ac.cs -Raw)
+          $liste = [BirlikteAc]::Liste(".pdf")
+          $liste
+          if (-not ($liste -match 'kurulu.PDFDuzenleyici\.exe')) { throw "not in the Open with list" }
+          if ((Get-Item 'HKCU:/Software/Classes/.pdf').GetValue('')) { throw "default program was changed" }
           $env:LOCALAPPDATA = "$k/ayar"
           $p = Start-Process "$k/kurulu/PDFDuzenleyici.exe" -PassThru
           Start-Sleep 15
@@ -88,6 +94,8 @@ jobs:
           if (Test-Path "$k/ayar/PDF Duzenleyici/hata.log") { Get-Content "$k/ayar/PDF Duzenleyici/hata.log"; throw "error log was written" }
           powershell -NoProfile -ExecutionPolicy Bypass -File "$prog/kaldir.ps1" -Hedef "$k/kurulu" -Masaustu "$k/masa" -SendTo "$k/sendto" -Ayarlar "$k/ayar/PDF Duzenleyici" -Sormadan -AyarlariSil
           if (Test-Path "$k/kurulu") { throw "uninstall left files" }
+          if ([BirlikteAc]::Liste(".pdf") -match 'PDFDuzenleyici') { throw "uninstall left the Open with entry" }
+          if (Test-Path 'HKCU:/Software/Classes/PDFDuzenleyici.pdf') { throw "uninstall left registry keys" }
 
       - uses: actions/upload-artifact@v4
         with:
