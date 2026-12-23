@@ -126,9 +126,11 @@ pahalı bir programa veya internet sitesine gerek kalmasın diye yapıldı.
 - **Open password-protected PDFs, and save with a password** (AES-256).<br>
   🇹🇷 Şifreli PDF'leri açma ve şifreyle kaydetme (AES-256).
 - **Save searchable:** adds the recognised text of scanned pages as an invisible layer, so the
-  copy can be searched and copied from in any program (uses Windows text recognition, offline).<br>
+  copy can be searched and copied from in any program (uses Windows text recognition, offline).
+  Turkish letters (ş, ğ, ı) are read correctly only if Windows has Turkish text recognition.<br>
   🇹🇷 **Aranabilir kaydet:** taranmış sayfaların tanınan yazısını görünmez olarak ekler; kopya
-  her programda aranır, yazısı kopyalanır (Windows yazı tanıma, internetsiz).
+  her programda aranır, yazısı kopyalanır (Windows yazı tanıma, internetsiz). ş, ğ, ı gibi
+  harfler ancak Windows'ta Türkçe yazı tanıma kuruluysa doğru okunur.
 - **Save smaller:** recompresses images (light or strong) for e-mail and archiving.<br>
   🇹🇷 **Küçülterek kaydet:** resimleri yeniden sıkıştırır (hafif ya da güçlü); e-posta ve arşiv için.
 - **Document properties:** see and clear the hidden author, title and program names.<br>

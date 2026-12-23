@@ -252,7 +252,7 @@ if P.ocr_var_mi():
     for k in range(12):
         sa.insert_text((72, 100 + k * 40), f"Satin alma sözleşmesi madde {k + 1} toplam tutar",
                        fontname="ar", fontsize=13)
-    asil = [w for w in sa.get_text("words") if w[4] == "sözleşmesi"]
+    asil = [w for w in sa.get_text("words") if w[4] == "toplam"]
     pa = sa.get_pixmap(dpi=200)
     da = pymupdf.open()
     for tur in ("duz", "sayfa90", "yan", "egik"):
@@ -274,16 +274,22 @@ if P.ocr_var_mi():
     u.aranabilir_kaydet(); u.root.update()
     ka = pymupdf.open(aran)
     for i, tur in enumerate(("düz", "sayfa 90° döndürülmüş", "yan taranmış", "hafif eğik")):
-        say = len(P.belgede_ara(ka, "sözleşmesi", [], {}) and
-                  [h for h in P.belgede_ara(ka, "sözleşmesi", [], {}) if h[0] == i])
+        say = len(P.belgede_ara(ka, "toplam", [], {}) and
+                  [h for h in P.belgede_ara(ka, "toplam", [], {}) if h[0] == i])
         kontrol(f"Aranabilir: {tur} sayfada yazı bulundu", say >= 11, f"{say}/12")
-    bul = [h[1] for h in P.belgede_ara(ka, "sözleşmesi", [], {}) if h[0] == 0]
+    bul = [h[1] for h in P.belgede_ara(ka, "toplam", [], {}) if h[0] == 0]
     kontrol("Aranabilir: yazı resimdeki yerinde", len(bul) == len(asil) and all(
         abs(b.x0 - a[0]) < 4 and abs(b.x1 - a[2]) < 4 and abs((b.y0 + b.y1 - a[1] - a[3]) / 2) < 4
         for a, b in zip(asil, bul)), str(bul[:1]) + str(asil[:1]))
     kontrol("Aranabilir: kelimeler sırayla ve boşluklu kopyalanıyor",
-            "alma sözleşmesi madde 3 toplam tutar" in " ".join(
+            "madde 3 toplam tutar" in " ".join(
                 ka[0].get_text().replace("\xa0", " ").split()), repr(ka[0].get_text()[:90]))
+    # Türkçe harfler ancak Windows'ta Türkçe yazı tanıma kuruluysa doğru okunur
+    if P._ocr_motor().recognizer_language.language_tag.lower().startswith("tr"):
+        kontrol("Aranabilir: Türkçe harfler doğru",
+                len([h for h in P.belgede_ara(ka, "sözleşmesi", [], {}) if h[0] == 0]) >= 11)
+    else:
+        print("ATLANDI Aranabilir: Türkçe harfler (Windows'ta Türkçe yazı tanıma yok)")
     kontrol("Aranabilir: sayfaların görünüşü aynı", all(
         ka[i].get_pixmap(dpi=60).samples == u.doc[i].get_pixmap(dpi=60).samples
         for i in range(len(ka))))
